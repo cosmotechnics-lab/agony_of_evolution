@@ -19,6 +19,7 @@ const DEFAULTS = {
   grow: 1,      // ひびが伸びる速さの倍率（1 で 1フレームに3歩）
   shrink: 1,    // ひびが縮んで消える速さの倍率（1 で伸びたときと同じ速さ）
   freq: 1,      // 自動でひびが入る頻度の倍率（2 で間隔が半分）
+  gap: 1.5,     // ひびとひびの最短間隔（秒）。0 より大きいと、同時に複数のひびは入らない
   branch: 0.6,  // 枝分かれの多さの倍率（1 で元の細かさ）
   root: 1.75,   // ひびの根元（起点から最初に枝分かれするまで）の太さの倍率
   vary: 0.6,    // 消えるときの速さのばらつき（0 で枝ごとの差なし）
@@ -52,7 +53,7 @@ window.setup = function () {
   textFont('monospace');
 
   bubble = new Bubble(WW * 0.5, WH * 0.5);
-  for (let i = 0; i < 3; i++) creakAt(...randomOrigin(), false);
+  for (let i = 0; i < (P.gap > 0 ? 1 : 3); i++) creakAt(...randomOrigin(), false);
   scheduleCreak();
   background(...BG);
 };
@@ -75,7 +76,8 @@ window.draw = function () {
   if (frameCount >= nextCreak) {
     const big = random(1) < 0.18 + agit * 0.1;
     creakAt(...randomOrigin(), true, big);
-    if (random(1) < 0.5 + agit * 0.2) creakAt(...randomOrigin(), false);
+    // 最短間隔が 0 のときだけ、元の版のように同時にもう一つ入ることがある
+    if (P.gap <= 0 && random(1) < 0.5 + agit * 0.2) creakAt(...randomOrigin(), false);
     scheduleCreak();
   }
 
@@ -104,9 +106,12 @@ function onPointerDown(e) {
   const y = constrain((e.clientY - rect.top) / rect.height * WH, 0, WH);
   agit = Math.min(3, agit + 0.35);
   creakAt(x, y, true, true, true);
-  const extra = 1 + floor(agit);
-  for (let i = 0; i < extra; i++) creakAt(...randomOrigin(), false, false);
-  nextCreak = Math.min(nextCreak, frameCount + 10);
+  // 最短間隔が 0 のときだけ、タップと同時にほかの場所にも小さなひびが入る
+  if (P.gap <= 0) {
+    const extra = 1 + floor(agit);
+    for (let i = 0; i < extra; i++) creakAt(...randomOrigin(), false, false);
+  }
+  nextCreak = Math.max(Math.min(nextCreak, frameCount + 10), frameCount + Math.round(P.gap * 60));
 }
 
 // iOS では、指を離した瞬間でないと音を有効にできない
@@ -247,7 +252,7 @@ function scheduleCreak() {
   // 時間がたつほど、そして動揺が大きいほど、軋みの間隔は詰まっていく
   const base = Math.max(10, 120 - frameCount / 40) / (1 + agit * 1.5);
   // P.freq 倍の頻度にする（間隔を P.freq で割る）
-  nextCreak = frameCount + Math.max(1, floor(Math.max(4, base * random(0.5, 1.5)) / P.freq));
+  nextCreak = frameCount + Math.max(1, floor(Math.max(4, base * random(0.5, 1.5)) / P.freq), Math.round(P.gap * 60));
 }
 
 function drawIce() {
