@@ -49,7 +49,7 @@ window.setup = function () {
   textFont('monospace');
 
   bubble = new Bubble(WW * 0.5, WH * 0.5);
-  for (let i = 0; i < 3; i++) creakAt(random(WW), random(WH), false);
+  for (let i = 0; i < 3; i++) creakAt(...randomOrigin(), false);
   scheduleCreak();
   background(...BG);
 };
@@ -71,8 +71,8 @@ window.draw = function () {
   updateBreath(breath);
   if (frameCount >= nextCreak) {
     const big = random(1) < 0.18 + agit * 0.1;
-    creakAt(random(WW), random(WH), true, big);
-    if (random(1) < 0.5 + agit * 0.2) creakAt(random(WW), random(WH), false);
+    creakAt(...randomOrigin(), true, big);
+    if (random(1) < 0.5 + agit * 0.2) creakAt(...randomOrigin(), false);
     scheduleCreak();
   }
 
@@ -102,7 +102,7 @@ function onPointerDown(e) {
   agit = Math.min(3, agit + 0.35);
   creakAt(x, y, true, true, true);
   const extra = 1 + floor(agit);
-  for (let i = 0; i < extra; i++) creakAt(random(WW), random(WH), false, false);
+  for (let i = 0; i < extra; i++) creakAt(...randomOrigin(), false, false);
   nextCreak = Math.min(nextCreak, frameCount + 10);
 }
 
@@ -202,10 +202,18 @@ class Bubble {
 const NB = 40;               // 線幅のまとめ数（0.3〜4.2 を 0.1 刻み。根元を太くしても収まるよう広げた）
 let events = [];
 
+// 自動で入るひびの起点は、画面中央の正方形（画面の高さ×高さ）の中に限る
+const SQ0 = WW / 2 - WH / 2, SQ1 = WW / 2 + WH / 2;
+const inSquare = (x, y) => x >= SQ0 && x <= SQ1 && y >= 0 && y <= WH;
+function randomOrigin() { return [random(SQ0, SQ1), random(WH)]; }
+
 function randomScar() {
   for (let n = 0; n < 6; n++) {
     const e = random(events);
-    if (e && e.segs.length) { const s = random(e.segs); return [s[2], s[3]]; }
+    if (e && e.segs.length) {
+      const s = random(e.segs);
+      if (inSquare(s[2], s[3])) return [s[2], s[3]];   // 正方形の外に伸びた傷からは起こさない
+    }
   }
   return null;
 }
