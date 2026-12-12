@@ -32,6 +32,53 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("X-Homeostasis-Save", "1")
         super().end_headers()
 
+    def send_head(self):
+        # 音声の早送り・巻き戻しのため、Range（ファイルの一部だけ要求）に対応する
+        rng = self.headers.get("Range")
+        path = self.translate_path(self.path)
+        if not rng or not os.path.isfile(path):
+            return super().send_head()
+        try:
+            unit, spec = rng.split("=", 1)
+            start_s, end_s = spec.split(",")[0].strip().split("-", 1)
+            size = os.path.getsize(path)
+            if start_s == "":
+                start, end = max(0, size - int(end_s)), size - 1
+            else:
+                start = int(start_s)
+                end = int(end_s) if end_s else size - 1
+            end = min(end, size - 1)
+            if unit.strip() != "bytes" or start > end:
+                raise ValueError
+        except ValueError:
+            self.send_error(416)
+            return None
+        f = open(path, "rb")
+        f.seek(start)
+        self.send_response(206)
+        self.send_header("Content-Type", self.guess_type(path))
+        self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Accept-Ranges", "bytes")
+        self.end_headers()
+        self._range_left = end - start + 1
+        return f
+
+    def copyfile(self, source, outputfile):
+        left = getattr(self, "_range_left", None)
+        if left is None:
+            return super().copyfile(source, outputfile)
+        self._range_left = None
+        while left > 0:
+            chunk = source.read(min(65536, left))
+            if not chunk:
+                break
+            try:
+                outputfile.write(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                break
+            left -= len(chunk)
+
     def do_POST(self):
         if self.path.split("?")[0] != "/parameter.txt":
             self.send_error(404)

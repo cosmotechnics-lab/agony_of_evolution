@@ -29,6 +29,7 @@ const DEFAULTS = {
   jag: 1,       // ◯が歪むときのギザギザの強さの倍率
   wobble: 0.5,  // ◯の輪郭の細かな揺らぎ（ビヨビヨ感）の倍率（1 で元の強さ）
   bgm: 0.5,     // BGM の音量
+  xfade: 3,     // タイムラインでプリセットが切り替わるときにかける秒数
 };
 const P = Object.assign({}, DEFAULTS);
 
@@ -67,6 +68,7 @@ window.windowResized = function () {
 };
 
 window.draw = function () {
+  updateTimeline();
   scale(S / WW);
   noStroke();
   F(BG, 70);
@@ -523,7 +525,7 @@ document.getElementById('snd').addEventListener('click', e => { e.stopPropagatio
 // data-k の名前で P を書き換える。値は表示欄にも出す
 function initPanel() {
   const inputs = document.querySelectorAll('#panel input[type=range]');
-  const show = el => { const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(+el.dataset.d || 2) + (el.dataset.u || ''); };
+  const show = el => { const o = el.parentElement.querySelector('output'); if (o) o.textContent = (+el.value).toFixed(el.dataset.d !== undefined ? +el.dataset.d : 2) + (el.dataset.u || ''); };
   inputs.forEach(el => {
     el.value = P[el.dataset.k]; show(el);
     el.addEventListener('input', () => {
@@ -533,6 +535,8 @@ function initPanel() {
     });
   });
   // P の値をスライダーと音量に反映する
+  // 外から P を書き換えたとき（タイムライン）にスライダーの表示を合わせる
+  syncPanel = () => inputs.forEach(el => { if (document.activeElement !== el) { el.value = P[el.dataset.k]; show(el); } });
   const apply = vals => {
     for (const k in DEFAULTS) if (typeof vals[k] === 'number' && isFinite(vals[k])) P[k] = vals[k];
     inputs.forEach(el => { el.value = P[el.dataset.k]; show(el); });
@@ -541,6 +545,7 @@ function initPanel() {
   };
   document.getElementById('reset').addEventListener('click', () => apply(DEFAULTS));
   initPresets(apply);
+  initTimeline();
   // H キーでパネルを隠す／出す（展示のとき用）
   window.addEventListener('keydown', e => {
     if (e.key === 'h' || e.key === 'H') { document.getElementById('panel').classList.toggle('hide'); windowResized(); }
@@ -644,6 +649,83 @@ function initPresets(apply) {
       keep(); mark(); say(`${f.name} からスロットを読み込みました`);
     } catch (e) { say('読み込めませんでした（形式が違います）'); }
   });
+}
+
+// ---------------- タイムライン（BGM に合わせてプリセットを切り替える） ----------------
+// timeline.txt の「開始時刻 プリセット番号」に従い、BGM の再生位置（currentTime）でプリセットを選ぶ。
+// 切り替わるときは P.xfade 秒かけて、今の値から次のプリセットの値へなめらかに移る。
+// 早送り・巻き戻し・ループしても、再生位置から毎フレーム選び直すので追従する。
+
+const TIMELINE_FILE = 'timeline.txt';
+// timeline.txt が読めないとき（index2.html を直接開いたときなど）に使う既定値
+const TIMELINE_DEFAULT = '0:00 1\n0:36 2\n2:36 1\n2:54 1\n';
+const TL_SKIP = { bgm: 1, xfade: 1 };   // タイムラインでは動かさない値（音量と切り替え時間）
+let timeline = [], tlOn = false, tlCur = -1, tlFrom = null, tlTo = null, tlT0 = 0;
+let syncPanel = () => {};
+
+function parseTimeline(text) {
+  const out = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, '').trim();
+    if (!line) continue;
+    const m = line.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)\s+([1-3])$/);
+    if (!m) continue;
+    out.push({ t: (m[1] ? +m[1] * 60 : 0) + +m[2], slot: +m[3] - 1 });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+async function loadTimeline() {
+  let text = null;
+  try {
+    const r = await fetch(TIMELINE_FILE, { cache: 'no-store' });
+    if (r.ok) text = await r.text();
+  } catch (e) {}
+  timeline = parseTimeline(text || TIMELINE_DEFAULT);
+  tlCur = -1;
+  return text !== null;
+}
+
+function initTimeline() {
+  const box = document.getElementById('tlon'), info = document.getElementById('tlinfo');
+  box.addEventListener('change', () => { tlOn = box.checked; tlCur = -1; if (!tlOn) info.textContent = ''; });
+  document.getElementById('tlreload').addEventListener('click', async () => {
+    const ok = await loadTimeline();
+    info.textContent = ok ? `timeline.txt を読み込みました（${timeline.length} 区間）` : 'timeline.txt を読めないので既定のタイムラインを使います';
+  });
+  loadTimeline();
+}
+
+function updateTimeline() {
+  if (!tlOn || !timeline.length) return;
+  const bgm = document.getElementById('bgm');
+  const now = bgm ? bgm.currentTime : 0;
+  // 今の再生位置を含む区間を探す
+  let idx = 0;
+  for (let i = 0; i < timeline.length; i++) if (timeline[i].t <= now) idx = i;
+  const slot = timeline[idx].slot;
+  const target = presets[slot];
+  if (idx !== tlCur) {
+    tlCur = idx;
+    if (target) { tlFrom = Object.assign({}, P); tlTo = target; tlT0 = millis(); }
+  }
+  if (tlFrom && tlTo) {
+    const u = P.xfade > 0 ? Math.min(1, (millis() - tlT0) / (P.xfade * 1000)) : 1;
+    const e = u * u * (3 - 2 * u);   // なめらかに加速・減速する
+    for (const k in DEFAULTS) {
+      if (TL_SKIP[k] || typeof tlTo[k] !== 'number') continue;
+      P[k] = tlFrom[k] + (tlTo[k] - tlFrom[k]) * e;
+    }
+    if (u >= 1) { tlFrom = tlTo = null; }   // 移り終えたら、次の区間までは手で動かしてもよい
+  }
+  if (frameCount % 10 === 0) {
+    syncPanel();
+    const next = timeline[idx + 1];
+    document.getElementById('tlinfo').textContent =
+      `♪ ${fmtTime(now)}　プリセット${slot + 1}${target ? '' : '（空）'}` + (next ? `　次は ${fmtTime(next.t)} からプリセット${next.slot + 1}` : '');
+  }
 }
 
 initPanel();
