@@ -19,6 +19,7 @@ const DEFAULTS = {
   grow: 1,      // ひびが伸びる速さの倍率（1 で 1フレームに3歩）
   shrink: 1,    // ひびが縮んで消える速さの倍率（1 で伸びたときと同じ速さ）
   freq: 1,      // 自動でひびが入る頻度の倍率（2 で間隔が半分）
+  spread: 90,   // 自動のひびの起点が◯の縁からどれだけ散らばるか（正規分布の標準偏差。世界座標、高さ=1000）。500 で元の版と同じ一様分布
   gap: 1.5,     // ひびとひびの最短間隔（秒）。0 より大きいと、同時に複数のひびは入らない
   branch: 0.6,  // 枝分かれの多さの倍率（1 で元の細かさ）
   root: 1.75,   // ひびの根元（起点から最初に枝分かれするまで）の太さの倍率
@@ -218,7 +219,16 @@ let events = [];
 // 自動で入るひびの起点は、画面中央の正方形（画面の高さ×高さ）の中に限る
 const SQ0 = WW / 2 - WH / 2, SQ1 = WW / 2 + WH / 2;
 const inSquare = (x, y) => x >= SQ0 && x <= SQ1 && y >= 0 && y <= WH;
-function randomOrigin() { return [random(SQ0, SQ1), random(WH)]; }
+function randomOrigin() {
+  if (P.spread >= 500) return [random(SQ0, SQ1), random(WH)];   // 最大値では元の版と同じく正方形の中で一様に
+  // ◯の縁からの距離が正規分布になるように選ぶ。正方形からはみ出したら選び直す
+  for (let n = 0; n < 20; n++) {
+    const a = random(TWO_PI), r = Math.abs(bubble.R + randomGaussian(0, P.spread));
+    const x = bubble.x + Math.cos(a) * r, y = bubble.y + Math.sin(a) * r;
+    if (inSquare(x, y)) return [x, y];
+  }
+  return [random(SQ0, SQ1), random(WH)];
+}
 
 function randomScar() {
   for (let n = 0; n < 6; n++) {
