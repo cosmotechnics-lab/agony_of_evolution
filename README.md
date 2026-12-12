@@ -33,7 +33,7 @@ python3 -m http.server 8000
 
 ## パラメーターの調整・プリセット・タイムライン
 
-`index.html` の右側のパネルで、パラメーターをリアルタイムに調整できます。BGM も流れます（本体は `sketch2.js`）。パネルは H キーで隠せます。`timeline.txt` に「開始時刻 プリセット番号」を書くと、BGM の再生位置に合わせてプリセットが切り替わります。
+`index.html` の右側のパネルで、パラメーターをリアルタイムに調整できます。BGM も流れます（本体は `sketch.js`）。パネルは H キーで隠せます。`timeline.txt` に「開始時刻 プリセット番号」を書くと、BGM の再生位置に合わせてプリセットが切り替わります。
 
 プリセット（3つのスロット）を `parameter.txt` に直接保存するには、付属のサーバーで開きます。
 
@@ -49,9 +49,8 @@ Mac では `start.command` をダブルクリックしても同じです。こ�
 
 ```
 Homeostasis/
-├── index.html         ページの骨組み・スタイル・調整パネル。p5.js と sketch2.js を読み込む
-├── sketch2.js         作品本体（描画・ひび・音・パネル・プリセット・タイムライン）
-├── sketch.js          パネルを付ける前の元の版（今は index.html から読み込まれていない）
+├── index.html         ページの骨組み・スタイル・調整パネル。p5.js と sketch.js を読み込む
+├── sketch.js          作品本体（描画・ひび・音・パネル・プリセット・タイムライン）
 ├── serve.py           parameter.txt に保存するためのローカルサーバー
 ├── start.command      serve.py を起動してブラウザで開く（Mac でダブルクリック）
 ├── parameter.txt      プリセット（3つのスロット）
