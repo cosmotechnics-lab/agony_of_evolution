@@ -20,6 +20,8 @@ const DEFAULTS = {
   shrink: 1,    // ひびが縮んで消える速さの倍率（1 で伸びたときと同じ速さ）
   freq: 1,      // 自動でひびが入る頻度の倍率（2 で間隔が半分）
   root: 1.75,   // ひびの根元（起点から最初に枝分かれするまで）の太さの倍率
+  vary: 0.6,    // 消えるときの速さのばらつき（0 で枝ごとの差なし）
+  fade: 0.6,    // 消えながら細く・薄くなる強さ（0 で太さも濃さも変わらない）
   ring: 0.7,    // ◯の線の太さ
   jag: 1,       // ◯が歪むときのギザギザの強さの倍率
   bgm: 0.5,     // BGM の音量
@@ -197,7 +199,9 @@ class Bubble {
 // ---------------- 薄氷と緊張の膜 ----------------
 
 // ひびは「出来事（event）」ごとに線分を記録する。
-// 走り終えてしばらく経つと、走ったときと同じ速さで逆再生のように縮んで消える（無音）。
+// 走り終えてしばらく経つと、枝の先端から根元へ向かって縮んで消える（無音）。
+// 枝（branch）ごとに線分を持ち、子の枝が消えきるまで親の枝は分岐点より先へは縮まない。
+// そのため細い枝先から先に消え、太い根元が最後に残る。枝ごとに速さがばらつき、全体は細く薄くなっていく。
 // ひびが入ってから縮み始めるまでの時間は P.hold（秒）で決まる
 const NB = 40;               // 線幅のまとめ数（0.3〜4.2 を 0.1 刻み。根元を太くしても収まるよう広げた）
 let events = [];
@@ -210,8 +214,9 @@ function randomOrigin() { return [random(SQ0, SQ1), random(WH)]; }
 function randomScar() {
   for (let n = 0; n < 6; n++) {
     const e = random(events);
-    if (e && e.segs.length) {
-      const s = random(e.segs);
+    const br = e && random(e.branches);
+    if (br && br.segs.length) {
+      const s = random(br.segs);
       if (inSquare(s[2], s[3])) return [s[2], s[3]];   // 正方形の外に伸びた傷からは起こさない
     }
   }
@@ -223,7 +228,7 @@ function creakAt(px, py, withShake, big = false, anchored = false) {
     const p = randomScar(); if (p) { px = p[0]; py = p[1]; }
   }
   bubble.hit(px, py, big ? 0.07 + agit * 0.015 : 0.025, big ? 0.55 : 0.32);
-  const ev = { segs: [], tips: 0, E: null, R0: null, S: frameCount };
+  const ev = { branches: [], tips: 0, E: null, R0: null, S: frameCount, total: 0, left: 0 };
   events.push(ev);
   const k = floor(random(big ? 5 : 3, big ? 10 : 7));
   for (let i = 0; i < k; i++) {
@@ -252,40 +257,69 @@ function drawIce() {
   tips.push(...born);
 
   const f = frameCount;
-  const paths = [];
-  for (let b = 0; b < NB; b++) paths.push(new Path2D());
+  const AB = 8;                                      // 濃さの段階数
+  const paths = new Map();                           // 線幅と濃さの組ごとに Path2D をまとめる
+  const vary = P.vary;
   for (let i = events.length - 1; i >= 0; i--) {
     const ev = events[i];
     if (ev.E === null && ev.tips <= 0) { ev.E = f; ev.R0 = Math.max(f + 20, ev.S + Math.round(P.hold * 60)); }
-    if (ev.R0 !== null && f > ev.R0) {
-      // 逆再生：後から生まれた線分ほど先に消える
-      // 縮む速さは P.shrink 倍。途中でスライダーを動かしても飛ばないよう、毎フレーム少しずつ進める
-      if (ev.cut === undefined) ev.cut = ev.E;
-      ev.cut -= P.shrink;
-      const cutoff = ev.cut;
-      while (ev.segs.length && ev.segs[ev.segs.length - 1][4] > cutoff) ev.segs.pop();
-      if (!ev.segs.length) { events.splice(i, 1); continue; }
+    let shrinking = ev.R0 !== null && f > ev.R0;
+    if (shrinking) {
+      if (!ev.total) { ev.total = 0; for (const br of ev.branches) ev.total += br.segs.length; ev.total = Math.max(1, ev.total); }
+      // 子の枝が残っている間は、親の枝はその分岐点より先へは縮まない
+      for (const br of ev.branches) br.lim = 0;
+      for (const br of ev.branches) if (br.parent && br.segs.length) br.parent.lim = Math.max(br.parent.lim, br.at);
+      ev.left = 0;
+      for (const br of ev.branches) {
+        if (br.segs.length > br.lim) {
+          // 速さ：基本は伸びたときと同じ（1フレーム3歩）× P.shrink。枝ごとの差とノイズの揺らぎを vary で強める
+          const wob = 1 + 0.9 * vary * (noise(br.seed, f * 0.025) * 2 - 1);
+          const k = Math.max(0.08, (1 + 0.8 * vary * br.u) * wob);
+          br.acc += 3 * P.shrink * k;
+          let n = Math.floor(br.acc); br.acc -= n;
+          while (n-- > 0 && br.segs.length > br.lim) br.segs.pop();
+        }
+        ev.left += br.segs.length;
+      }
+      if (ev.left === 0) { events.splice(i, 1); continue; }
     }
-    for (const s of ev.segs) {
-      const p = paths[s[5]];
-      p.moveTo(s[0], s[1]); p.lineTo(s[2], s[3]);
+    // 消え進んだ割合に応じて、細く・薄くする
+    const pr = shrinking ? 1 - ev.left / ev.total : 0;
+    const wMul = 1 - 0.7 * P.fade * pr;
+    const ab = Math.min(AB - 1, Math.floor(P.fade * pr * AB));
+    for (const br of ev.branches) {
+      for (const sg of br.segs) {
+        const wb = wMul < 1 ? Math.max(0, Math.round(((0.3 + sg[5] * 0.1) * wMul - 0.3) / 0.1)) : sg[5];
+        const key = wb * AB + ab;
+        let p = paths.get(key); if (!p) { p = new Path2D(); paths.set(key, p); }
+        p.moveTo(sg[0], sg[1]); p.lineTo(sg[2], sg[3]);
+      }
     }
   }
   const ctx = drawingContext;
   ctx.save();
-  ctx.strokeStyle = 'rgba(228,240,255,0.45)';
   ctx.lineCap = 'butt';
-  for (let b = 0; b < NB; b++) {
-    ctx.lineWidth = 0.3 + b * 0.1;
-    ctx.stroke(paths[b]);
+  for (const [key, p] of paths) {
+    const wb = Math.floor(key / AB), ab = key % AB;
+    const wMinAlpha = 0.45 * (1 - 0.85 * (ab / (AB - 1)));
+    ctx.lineWidth = 0.3 + wb * 0.1;
+    ctx.strokeStyle = `rgba(228,240,255,${wMinAlpha.toFixed(3)})`;
+    ctx.stroke(p);
   }
   ctx.restore();
+}
 
+// 枝：線分の列。parent の at 番目の線分の先から分かれた
+function newBranch(ev, parent) {
+  const br = { segs: [], parent, at: parent ? parent.segs.length : 0, lim: 0, acc: 0, seed: random(1000), u: random(-1, 1) };
+  ev.branches.push(br);
+  return br;
 }
 
 class CrackTip {
-  constructor(ev, x, y, a, maxLen, w) {
+  constructor(ev, x, y, a, maxLen, w, parentBr = null) {
     Object.assign(this, { ev, x, y, a, maxLen, w });
+    this.br = newBranch(ev, parentBr);
     this.len = 0; this.seed = random(1000); this.cool = 0; this.acc = 0;
     this.root = false;   // 起点から伸びる最初の先端だけ true。最初に枝分かれしたら false になる
     ev.tips++;
@@ -306,7 +340,7 @@ class CrackTip {
       const taper = 1 - (this.len / this.maxLen) * 0.65;
       const lw = Math.max(0.3, this.w * taper) * (this.root ? P.root : 1);   // 根元は P.root 倍の太さ
       const wb = constrain(Math.round((lw - 0.3) / 0.1), 0, NB - 1);
-      this.ev.segs.push([this.x, this.y, nx, ny, frameCount, wb]);
+      this.br.segs.push([this.x, this.y, nx, ny, frameCount, wb]);
       this.x = nx; this.y = ny; this.len += step;
       // 膜に触れたひびは、その場所を大きく歪ませる（押し込むか、引き裂くように突き出す）
       if (this.cool > 0) this.cool--;
@@ -317,7 +351,7 @@ class CrackTip {
       if (random(1) < 0.045 && this.w > 0.3 && tips.length + born.length < 420) {
         this.root = false;   // 最初の枝分かれから先は元の太さに戻す
         born.push(new CrackTip(this.ev, nx, ny, this.a + random(0.5, 1.3) * (random(1) < 0.5 ? 1 : -1),
-          (this.maxLen - this.len) * random(0.4, 0.8), this.w * 0.72));
+          (this.maxLen - this.len) * random(0.4, 0.8), this.w * 0.72, this.br));
       }
       if (this.len >= this.maxLen || nx < -10 || nx > WW + 10 || ny < -10 || ny > WH + 10) return false;
     }
