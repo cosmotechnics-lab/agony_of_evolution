@@ -19,6 +19,7 @@ const DEFAULTS = {
   grow: 1,      // ひびが伸びる速さの倍率（1 で 1フレームに3歩）
   shrink: 1,    // ひびが縮んで消える速さの倍率（1 で伸びたときと同じ速さ）
   freq: 1,      // 自動でひびが入る頻度の倍率（2 で間隔が半分）
+  branch: 0.6,  // 枝分かれの多さの倍率（1 で元の細かさ）
   root: 1.75,   // ひびの根元（起点から最初に枝分かれするまで）の太さの倍率
   vary: 0.6,    // 消えるときの速さのばらつき（0 で枝ごとの差なし）
   fade: 0.6,    // 消えながら細く・薄くなる強さ（0 で太さも濃さも変わらない）
@@ -348,7 +349,7 @@ class CrackTip {
         bubble.hit(nx, ny, random(0.05, 0.09) * (0.6 + this.w * 0.5), random(0.16, 0.3), random(1) < 0.7 ? 1 : -1);
         this.cool = 25;
       }
-      if (random(1) < 0.045 && this.w > 0.3 && tips.length + born.length < 420) {
+      if (random(1) < 0.045 * P.branch && this.w > 0.3 && tips.length + born.length < 420) {
         this.root = false;   // 最初の枝分かれから先は元の太さに戻す
         born.push(new CrackTip(this.ev, nx, ny, this.a + random(0.5, 1.3) * (random(1) < 0.5 ? 1 : -1),
           (this.maxLen - this.len) * random(0.4, 0.8), this.w * 0.72, this.br));
