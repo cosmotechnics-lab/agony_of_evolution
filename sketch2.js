@@ -535,20 +535,28 @@ function initPanel() {
 }
 
 // ---------------- プリセット（3つのスロット） ----------------
-// スロットの中身はブラウザ（localStorage）に残り、テキストファイル（JSON 形式）に書き出し・読み込みもできる。
-// Chrome・Edge では一度「保存先を選ぶ」と、以後スロットに保存するたびにそのファイルへ自動で書き込む。
-// それ以外のブラウザでは「書き出す」でテキストファイルをダウンロードする。
+// serve.py で開いたとき（http://localhost:8000/index2.html）は、フォルダーの parameter.txt に直接読み書きする。
+//   起動時に parameter.txt からスロットを読み込み、スロットに保存するたびに parameter.txt を上書きする。ダイアログは出ない。
+// それ以外（index2.html を直接開いたときなど）は、これまでどおりブラウザ（localStorage）に残し、
+//   「テキストに保存」で保存先を選ぶか（Chrome・Edge）、ダウンロードする。
 
 const PRESET_KEY = 'homeostasis-presets';
-const PRESET_FILE = 'homeostasis-presets.txt';
+const PRESET_FILE = 'parameter.txt';
 let presets = [null, null, null];
 let fileHandle = null;
+let serverMode = false;   // serve.py 経由で parameter.txt に書き込めるとき true
 
 function presetText() {
   return JSON.stringify({ app: 'Homeostasis', version: 1, savedAt: new Date().toISOString(), slots: presets }, null, 2) + '\n';
 }
 
-async function writeFile() {
+async function writePresetFile() {
+  if (serverMode) {
+    try {
+      const r = await fetch(PRESET_FILE, { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: presetText() });
+      return r.ok;
+    } catch (e) { console.warn(e); return false; }
+  }
   if (!fileHandle) return false;
   try {
     const w = await fileHandle.createWritable();
@@ -557,7 +565,7 @@ async function writeFile() {
   } catch (e) { console.warn(e); return false; }
 }
 
-function downloadFile() {
+function downloadPresetFile() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([presetText()], { type: 'text/plain' }));
   a.download = PRESET_FILE;
@@ -573,11 +581,24 @@ function initPresets(apply) {
   const mark = () => document.querySelectorAll('#presets [data-load]').forEach(b => { b.disabled = !presets[+b.dataset.load]; });
   mark();
 
+  // serve.py で開いているなら、parameter.txt からスロットを読み込む
+  if (location.protocol.startsWith('http')) {
+    fetch(PRESET_FILE, { cache: 'no-store' }).then(async r => {
+      if (!r.ok || r.headers.get('X-Homeostasis-Save') !== '1') return;
+      serverMode = true;
+      try {
+        const v = JSON.parse(await r.text());
+        if (v && Array.isArray(v.slots)) { presets = v.slots.slice(0, 3).concat([null, null, null]).slice(0, 3); keep(); mark(); }
+      } catch (e) {}
+      say('parameter.txt に自動で保存します');
+    }).catch(() => {});
+  }
+
   document.querySelectorAll('#presets [data-save]').forEach(b => b.addEventListener('click', async () => {
     const i = +b.dataset.save;
     presets[i] = Object.assign({}, P);
     keep(); mark();
-    say((await writeFile()) ? `スロット${i + 1}に保存し、ファイルにも書き込みました` : `スロット${i + 1}に保存しました`);
+    say((await writePresetFile()) ? `スロット${i + 1}に保存し、ファイルにも書き込みました` : `スロット${i + 1}に保存しました`);
   }));
   document.querySelectorAll('#presets [data-load]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.load;
@@ -586,14 +607,15 @@ function initPresets(apply) {
 
   // 書き出す：Chrome・Edge では保存先を選び、以後は自動で書き込む。それ以外はダウンロード
   document.getElementById('pexport').addEventListener('click', async () => {
+    if (serverMode) { say((await writePresetFile()) ? 'parameter.txt に保存しました' : 'parameter.txt に保存できませんでした'); return; }
     if (window.showSaveFilePicker) {
       try {
         fileHandle = await window.showSaveFilePicker({ suggestedName: PRESET_FILE, types: [{ description: 'テキスト', accept: { 'text/plain': ['.txt'] } }] });
-        if (await writeFile()) say('ファイルに書き込みました。以後、保存するたびに自動で書き込みます');
+        if (await writePresetFile()) say('ファイルに書き込みました。以後、保存するたびに自動で書き込みます');
         return;
       } catch (e) { if (e.name === 'AbortError') return; }
     }
-    downloadFile(); say(`${PRESET_FILE} をダウンロードしました`);
+    downloadPresetFile(); say(`${PRESET_FILE} をダウンロードしました`);
   });
 
   // 読み込む：書き出したテキストファイルからスロットを復元する
