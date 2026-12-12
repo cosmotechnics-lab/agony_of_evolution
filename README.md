@@ -31,26 +31,32 @@ python3 -m http.server 8000
 - **呼吸の値札**：約10秒ごとの呼吸の頂点で、画面下部に小さな数字が浮かんで消える。数字は時間とともに少しずつ上がる。
 - **音**：ひびが入るときだけ鳴る。割れた瞬間の「パキッ」と、細かな破断が連なる「パチパチ」を Web Audio で毎回合成している。ひびが縮んで消えるときは無音。
 
-## 調整版（index2.html）
+## パラメーターの調整・プリセット・タイムライン
 
-`index2.html` は、右側のパネルでパラメーターをリアルタイムに調整でき、BGM が流れる版です（本体は `sketch2.js`）。パネルは H キーで隠せます。
+`index.html` の右側のパネルで、パラメーターをリアルタイムに調整できます。BGM も流れます（本体は `sketch2.js`）。パネルは H キーで隠せます。`timeline.txt` に「開始時刻 プリセット番号」を書くと、BGM の再生位置に合わせてプリセットが切り替わります。
 
 プリセット（3つのスロット）を `parameter.txt` に直接保存するには、付属のサーバーで開きます。
 
 ```sh
 cd Homeostasis
 python3 serve.py
-# → http://localhost:8000/index2.html を開く（終了は Ctrl+C）
+# → http://localhost:8000/index.html を開く（終了は Ctrl+C）
 ```
 
-Mac では `start.command` をダブルクリックしても同じです。この方法で開くと、起動時に `parameter.txt` からスロットを読み込み、スロットに「保存」するたびに `parameter.txt` を上書きします。ファイル選択のダイアログは出ません。`index2.html` を直接開いた場合は、スロットはブラウザ内に保存され、テキストへの保存ではファイルの場所を選ぶ（Chrome・Edge）か、ダウンロードになります。
+Mac では `start.command` をダブルクリックしても同じです。この方法で開くと、起動時に `parameter.txt` からスロットを読み込み、スロットに「保存」するたびに `parameter.txt` を上書きします。ファイル選択のダイアログは出ません。`index.html` を直接開いた場合は、スロットはブラウザ内に保存され、テキストへの保存ではファイルの場所を選ぶ（Chrome・Edge）か、ダウンロードになります。
 
 ## ファイル構成
 
 ```
 Homeostasis/
-├── index.html         ページの骨組みとスタイル。p5.js と sketch.js を読み込む
-├── sketch.js          作品本体（描画・ひび・音）
+├── index.html         ページの骨組み・スタイル・調整パネル。p5.js と sketch2.js を読み込む
+├── sketch2.js         作品本体（描画・ひび・音・パネル・プリセット・タイムライン）
+├── sketch.js          パネルを付ける前の元の版（今は index.html から読み込まれていない）
+├── serve.py           parameter.txt に保存するためのローカルサーバー
+├── start.command      serve.py を起動してブラウザで開く（Mac でダブルクリック）
+├── parameter.txt      プリセット（3つのスロット）
+├── timeline.txt       BGM の再生位置とプリセットの対応
+├── 4_Wataru_Iwata (Meta-polyphonic remix)_M.wav   BGM
 ├── class-diagram.md   クラス図と1フレームの処理の流れ（Mermaid）
 └── README.md          このファイル
 ```

@@ -1,6 +1,6 @@
 // Homeostasis — generative art (p5.js 1.9.4)
 // 世界座標は 16:9（約1778×1000）。パネルを除いた範囲に収まるよう拡大縮小する。
-// index2.html から読み込まれる。p5.js のグローバルモードで動く。
+// index.html から読み込まれる。p5.js のグローバルモードで動く。
 // sketch.js をもとに、スライダーで値をリアルタイムに変えられるようにし、BGM を加えた版。
 
 const WH = 1000, WW = WH * 16 / 9;   // 16:9。高さ 1000 を基準にし、膜の大きさは元の版と同じ
@@ -11,7 +11,7 @@ let tips = [], breathTags = [];
 let nextCreak = 0, breathFired = false, lastTap = 0;
 let agit = 0;          // 動揺。タップで溜まり、ゆっくり引いていく
 
-// スライダーで調整する値（index2.html のパネルから書き換える）。既定値は sketch.js と同じ見え方
+// スライダーで調整する値（index.html のパネルから書き換える）。既定値は sketch.js と同じ見え方
 const DEFAULTS = {
   hold: 7,      // ひびが消え始めるまでの秒数
   smooth: 1,    // ひびのなめらかさ（大きいほどまっすぐ。1 が元の値）
@@ -553,9 +553,9 @@ function initPanel() {
 }
 
 // ---------------- プリセット（3つのスロット） ----------------
-// serve.py で開いたとき（http://localhost:8000/index2.html）は、フォルダーの parameter.txt に直接読み書きする。
+// serve.py で開いたとき（http://localhost:8000/index.html）は、フォルダーの parameter.txt に直接読み書きする。
 //   起動時に parameter.txt からスロットを読み込み、スロットに保存するたびに parameter.txt を上書きする。ダイアログは出ない。
-// それ以外（index2.html を直接開いたときなど）は、これまでどおりブラウザ（localStorage）に残し、
+// それ以外（index.html を直接開いたときなど）は、これまでどおりブラウザ（localStorage）に残し、
 //   「テキストに保存」で保存先を選ぶか（Chrome・Edge）、ダウンロードする。
 
 const PRESET_KEY = 'homeostasis-presets';
@@ -657,7 +657,7 @@ function initPresets(apply) {
 // 早送り・巻き戻し・ループしても、再生位置から毎フレーム選び直すので追従する。
 
 const TIMELINE_FILE = 'timeline.txt';
-// timeline.txt が読めないとき（index2.html を直接開いたときなど）に使う既定値
+// timeline.txt が読めないとき（index.html を直接開いたときなど）に使う既定値
 const TIMELINE_DEFAULT = '0:00 1\n0:36 2\n2:36 1\n2:54 2\n3:54 1\n';
 const TL_SKIP = { bgm: 1, xfade: 1 };   // タイムラインでは動かさない値（音量と切り替え時間）
 let timeline = [], tlOn = false, tlCur = -1, tlFrom = null, tlTo = null, tlT0 = 0;

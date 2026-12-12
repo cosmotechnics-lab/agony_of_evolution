@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Homeostasis 調整版のためのローカルサーバー。
 
-このフォルダーを http://localhost:8000/ で配信し、index2.html のプリセットを
+このフォルダーを http://localhost:8000/ で配信し、index.html のプリセットを
 parameter.txt に直接保存できるようにする（ファイル選択のダイアログは出ない）。
 
 使い方:
     cd Homeostasis
     python3 serve.py
-    # → ブラウザで http://localhost:8000/index2.html を開く（Ctrl+C で終了）
+    # → ブラウザで http://localhost:8000/index.html を開く（Ctrl+C で終了）
 
 書き込めるのは同じフォルダーの parameter.txt だけ。自分のマシンからの接続（127.0.0.1）だけを受け付ける。
 """
@@ -108,7 +108,7 @@ if __name__ == "__main__":
         with open(PARAM, "w", encoding="utf-8") as f:
             f.write(json.dumps({"app": "Homeostasis", "version": 1, "slots": [None, None, None]}, indent=2) + "\n")
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"http://localhost:{PORT}/index2.html を開いてください（終了は Ctrl+C）")
+    print(f"http://localhost:{PORT}/index.html を開いてください（終了は Ctrl+C）")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
