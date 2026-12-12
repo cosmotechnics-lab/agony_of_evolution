@@ -658,7 +658,7 @@ function initPresets(apply) {
 
 const TIMELINE_FILE = 'timeline.txt';
 // timeline.txt が読めないとき（index2.html を直接開いたときなど）に使う既定値
-const TIMELINE_DEFAULT = '0:00 1\n0:36 2\n2:36 1\n2:54 1\n';
+const TIMELINE_DEFAULT = '0:00 1\n0:36 2\n2:36 1\n2:54 2\n3:54 1\n';
 const TL_SKIP = { bgm: 1, xfade: 1 };   // タイムラインでは動かさない値（音量と切り替え時間）
 let timeline = [], tlOn = false, tlCur = -1, tlFrom = null, tlTo = null, tlT0 = 0;
 let syncPanel = () => {};
