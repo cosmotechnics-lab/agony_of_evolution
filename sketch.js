@@ -603,21 +603,21 @@ function initPresets(apply) {
   const mark = () => document.querySelectorAll('#presets [data-load]').forEach(b => { b.disabled = !presets[+b.dataset.load]; });
   mark();
 
-  // serve.py で開いているなら、parameter.txt からスロットを読み込む
+  // http で開いているなら（serve.py でも GitHub Pages でも）、起動時に parameter.txt からスロットを読み込む
   if (location.protocol.startsWith('http')) {
     fetch(PRESET_FILE, { cache: 'no-store' }).then(async r => {
       if (!r.ok) return;
       let v = null;
       try { v = JSON.parse(await r.text()); } catch (e) {}
       const slots = v && Array.isArray(v.slots) ? v.slots.slice(0, NSLOT) : [];
+      // 起動時は parameter.txt の値を使う（ブラウザに残っていたスロットより優先）
+      if (slots.length) { presets = slots.concat(Array(NSLOT).fill(null)).slice(0, NSLOT); keep(); mark(); }
       if (r.headers.get('X-Homeostasis-Save') !== '1') {
-        // GitHub Pages などで開いたとき：ブラウザに保存のない空きスロットだけ parameter.txt で埋める
-        slots.forEach((s, i) => { if (s && !presets[i]) presets[i] = s; });
-        mark();
+        // GitHub Pages などで開いたとき：保存はブラウザ内だけ。次に開くとまた parameter.txt に戻る
+        if (slots.length) say('parameter.txt を読み込みました');
         return;
       }
       serverMode = true;
-      if (slots.length) { presets = slots.concat(Array(NSLOT).fill(null)).slice(0, NSLOT); keep(); mark(); }
       say('parameter.txt に自動で保存します');
     }).catch(() => {});
   }
