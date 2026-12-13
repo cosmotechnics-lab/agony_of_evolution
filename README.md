@@ -1,115 +1,119 @@
-# Agony of Evolution（進化の苦悩）
+# Agony of Evolution
 
-生命は、壊れながら、なお保たれようとしている。
+Life, even as it breaks, still strives to hold itself together.
 
-◯は、膨張しきった現代の金融のバブルである。金融によって統合されたグローバリズムの世界は、ひとつの超個体として振る舞っている。それは外部を捕食し、取り込むことで成長してきた。そして捕食すべき外部を失ったいま、その身体は軋み、限界を迎えつつある。ヒビは、局所で噴き出す紛争であり、虚飾の投機マネーが実体を侵食していく痕跡である。
+The ◯ is the overinflated bubble of today's financial economy. The globalized world, unified by finance, behaves as a single superorganism. It has grown by preying on what lies outside it and absorbing it. Now that there is nothing left outside to prey on, its body creaks and nears its limit. The cracks are conflicts erupting locally, the traces of speculative money, all pretense, eating into the real.
 
-生命は、崩壊しながらも、再生し、膜を維持する。福岡伸一の「動的平衡」。ホメオスタシス。そこに現れるのは、ベルクソンが「エラン・ヴィタール（生の飛躍）」と呼んだ内なる力。存在し続けようとする意志。
+Life, even as it collapses, regenerates and sustains its membrane. Shin-Ichi Fukuoka's "dynamic equilibrium." Homeostasis. What appears there is the inner force that Bergson called the *élan vital*: the will to go on existing.
 
-ホメオスタシスは生命を維持する仕組み。しかし安定性が過剰になれば、更新性が衰え、硬直へと向かう。それは死であり、同時に情報保存である。進化するためには、秩序を壊さなければならない。ヒビは死の入口であると同時に、新しい可能性でもある。しかし揺らぎ過ぎれば、混沌の中に溶けていく。
+Homeostasis is the mechanism that sustains life. Yet when stability becomes excessive, the capacity for renewal fades and life turns rigid. That is death, and at the same time the preservation of information. To evolve, order must be broken. A crack is an entrance to death, and at the same time a new possibility. But with too much fluctuation, life dissolves into chaos.
 
-人工生命の研究者クリストファー・ラングトンは「カオスの縁」という概念を提唱した。硬直とカオスの狭間にこそ、生命性は宿るという。
+The artificial-life researcher Christopher Langton proposed the idea of the "edge of chaos": life dwells in the narrow zone between rigidity and chaos.
 
-崩壊を覚悟しながら、それでも先へ進もうとする現代世界の混沌は、超個体がふたたび生まれ変わろうとする、進化のための苦悩であり、それ自体が生命の躍動なのかもしれない。
+The chaos of today's world, pressing forward while bracing for collapse, may be the agony of a superorganism trying to be reborn, the agony of evolution, and in itself the very surge of life.
 
-## 概要
+preview  
+https://sw-sw-sw.github.io/Homeostasis/
 
-薄氷の上で、今にも割れそうな膜が呼吸を続ける。ひびが走るたびに膜は歪み、ひびはしばらくすると逆再生のように縮んで消えていく。壊れながら自己修復を繰り返す、生成型のアートワークです。
+For parameter adjustment  
+https://sw-sw-sw.github.io/Homeostasis/_index.html
 
-## 動かし方
+日本語: [readme_jp.md](readme_jp.md)
 
-Mac では `start.command` をダブルクリックすると、完成版（`index.html`）がブラウザで開きます。完成版は調整パネルのない展示用の版で、起動時に `parameter.txt`（プリセット）と `timeline.txt`（BGM の再生位置とプリセットの対応）を読み込んで動きます。画面を一度クリック／タップすると BGM と音が始まります。F キーで全画面になります。p5.js は CDN（cdnjs）から読み込むので、インターネット接続が必要です。
+## Overview
 
-`parameter.txt` と `timeline.txt` を読み込むため、ファイルを直接開くのではなく、付属のサーバー（`serve.py`）経由で開いてください（`start.command` はこれを自動で行います）。
+On thin ice, a membrane on the verge of breaking keeps breathing. Each time a crack runs, the membrane warps, and after a while the crack shrinks back and vanishes. A generative artwork that keeps breaking and repairing itself.
 
-ローカルサーバーで確認したい場合は、たとえば次のようにします。
+## How to run
 
-```sh
-cd Homeostasis
-python3 -m http.server 8000
-# → http://localhost:8000 を開く
-```
+On a Mac, double-click `start.command` to open the finished version (`index.html`) in your browser. The finished version is the exhibition version without the tuning panel. At startup it loads `parameter.txt` (presets) and `timeline.txt` (which preset to use at each point in the BGM). Click or tap the screen once to start the BGM and sound. Press F to toggle fullscreen. p5.js is loaded from a CDN (cdnjs), so an internet connection is required.
 
-## 操作
-
-| 操作 | 反応 |
-| --- | --- |
-| 画面をタップ／クリック | その場所から大きなひびが走り、ほかの場所にも小さなひびが入る。膜の揺らぎが強まり、ひびが入る頻度も上がる |
-| 右下の「音を出す」 | ひびの音のオン／オフ |
-| 最初のタップ | 音も自動でオンになる（iPhone・iPad では、指を離した瞬間に有効になる） |
-
-タップをやめると、膜の動揺は10秒ほどかけて落ち着きます。
-
-## 見えるもの
-
-- **膜（円）**：画面中央の大きな円。4秒周期で半径が ±8% 呼吸し、縁はノイズと複数の波でゆっくり脈打つ。ひびの起点の方向や、ひびが縁に触れた場所は大きくへこむ（または突き出す）。その瞬間だけ細かなギザギザが現れ、約0.2秒で滑らかに戻る。凹みそのものは数秒かけて戻る。
-- **ひび**：ノイズに沿ってうねり、ときどき鋭く折れ、枝分かれしながら伸びる。入ってから7秒経つと、伸びたときと同じ速さで、後から伸びた枝先から順に縮んで消える。時間がたつほど、ひびが入る間隔は詰まっていく。
-- **呼吸の値札**：約10秒ごとの呼吸の頂点で、画面下部に小さな数字が浮かんで消える。数字は時間とともに少しずつ上がる。
-- **音**：ひびが入るときだけ鳴る。割れた瞬間の「パキッ」と、細かな破断が連なる「パチパチ」を Web Audio で毎回合成している。ひびが縮んで消えるときは無音。
-
-## パラメーターの調整・プリセット・タイムライン
-
-調整版（`_index.html`）では、右側のパネルでパラメーターをリアルタイムに調整できます。`tune.command` をダブルクリックすると開きます。BGM も流れます（本体は `sketch.js`）。パネルは H キーで隠せます。`timeline.txt` に「開始時刻 プリセット番号」を書くと、BGM の再生位置に合わせてプリセットが切り替わります。
-
-プリセット（3つのスロット）を `parameter.txt` に直接保存するには、付属のサーバーで開きます。
+Because it loads `parameter.txt` and `timeline.txt`, open it through the bundled server (`serve.py`) rather than opening the file directly (`start.command` does this for you). On other systems, start the server like this and open it in your browser:
 
 ```sh
 cd Homeostasis
 python3 serve.py
-# → 完成版は http://localhost:8000/index.html、調整版は http://localhost:8000/_index.html（終了は Ctrl+C）
+# → open http://localhost:8000/index.html (Ctrl+C to quit)
 ```
 
-この方法で開くと、起動時に `parameter.txt` からスロットを読み込み、スロットに「保存」するたびに `parameter.txt` を上書きします。ファイル選択のダイアログは出ません。`_index.html` を直接開いた場合は、スロットはブラウザ内に保存され、テキストへの保存ではファイルの場所を選ぶ（Chrome・Edge）か、ダウンロードになります。
+## Controls
 
-## ファイル構成
+| Action | Response |
+| --- | --- |
+| Tap / click the screen | A large crack runs from that spot. The membrane trembles more, and cracks come more often |
+| First tap | Starts the BGM and crack sounds (on iPhone/iPad, it takes effect when you lift your finger) |
+| F key (finished version) | Toggle fullscreen |
+| "音を出す" button, bottom right (tuning version) | Sound and BGM on/off |
+| H key (tuning version) | Hide / show the tuning panel |
+
+When you stop tapping, the membrane settles down over about 10 seconds.
+
+## What you see
+
+- **Membrane (the circle)**: A large circle in the middle of the screen. Its radius breathes ±8% on a 4-second cycle, and its edge pulses slowly with noise and several waves. Where a crack starts, or where a crack touches the edge, it dents in (or bulges out) strongly. Fine jagged edges appear for a moment and smooth out in about 0.2 seconds; the dent itself recovers over a few seconds.
+- **Cracks**: They start one at a time near the edge of the circle, wind along noise, sometimes bend sharply, and branch as they grow. Their roots are thicker. After a while they retract from the branch tips toward the root, each branch at its own speed, growing thinner and fainter as they vanish.
+- **Breath tags**: At the peak of each breath, about every 10 seconds, small numbers float up near the bottom of the screen and fade. The numbers rise slowly over time.
+- **BGM**: Wataru Iwata, "Meta-polyphonic remix." `timeline.txt` switches presets to match the quiet and intense parts of the piece.
+- **Crack sounds**: Heard only when a crack appears. The sharp snap of the break and the crackle of tiny fractures that follow are synthesized fresh each time with Web Audio. Cracks retract in silence.
+
+## Tuning, presets and timeline
+
+In the tuning version (`_index.html`), you can adjust parameters in real time with the panel on the right. Double-click `tune.command` to open it. The BGM plays here too (the main code is `sketch.js`). Press H to hide the panel. Write lines of "start time, preset number" in `timeline.txt` and the presets will switch to follow the BGM's playback position.
+
+To save presets (three slots) directly to `parameter.txt`, open it through the bundled server:
+
+```sh
+cd Homeostasis
+python3 serve.py
+# → finished version: http://localhost:8000/index.html, tuning version: http://localhost:8000/_index.html (Ctrl+C to quit)
+```
+
+Opened this way, the slots are loaded from `parameter.txt` at startup, and every "保存" (save) to a slot overwrites `parameter.txt`. No file dialog appears. If you open `_index.html` directly, slots are kept in the browser, and saving to text either asks where to save (Chrome, Edge) or downloads the file.
+
+## Files
 
 ```
 Homeostasis/
-├── index.html         完成版（UI なし）。parameter.txt と timeline.txt を読み込んで動く
-├── _index.html        調整版（右側に調整パネル）。p5.js と sketch.js を読み込む
-├── sketch.js          作品本体（描画・ひび・音・パネル・プリセット・タイムライン）
-├── serve.py           parameter.txt に保存するためのローカルサーバー
-├── start.command      serve.py を起動して完成版を開く（Mac でダブルクリック）
-├── tune.command       serve.py を起動して調整版を開く（Mac でダブルクリック）
-├── parameter.txt      プリセット（3つのスロット）
-├── timeline.txt       BGM の再生位置とプリセットの対応
+├── index.html         Finished version (no UI). Runs from parameter.txt and timeline.txt
+├── _index.html        Tuning version (tuning panel on the right). Loads p5.js and sketch.js
+├── sketch.js          The artwork (drawing, cracks, sound, panel, presets, timeline)
+├── serve.py           Local server for saving to parameter.txt
+├── start.command      Starts serve.py and opens the finished version (double-click on Mac)
+├── tune.command       Starts serve.py and opens the tuning version (double-click on Mac)
+├── parameter.txt      Presets (three slots)
+├── timeline.txt       Mapping from BGM playback position to presets
 ├── 4_Wataru_Iwata (Meta-polyphonic remix)_M.wav   BGM
-├── class-diagram.md   クラス図と1フレームの処理の流れ（Mermaid）
-└── README.md          このファイル
+├── class-diagram.md   Class diagram and per-frame flow (Mermaid; from an early version)
+├── README.md          This file
+└── readme_jp.md       Japanese version
 ```
 
-## コードの構成
+## Code structure
 
-詳しくは [class-diagram.md](class-diagram.md) を参照してください。
-
-| 部分 | 役割 |
+| Part | Role |
 | --- | --- |
-| `setup()` / `draw()` | p5.js のグローバルモード。1000×1000 の世界座標で描き、画面の短辺に合わせて拡大縮小する |
-| `Bubble` | 中央の膜。`edge()` が輪郭の半径を、`jag()` が衝撃直後の細かなギザギザを計算する。`hit()` で衝撃を受け取る |
-| `CrackTip` | 伸びていくひびの先端。1フレームに3歩進み、線分を記録し、ときどき枝分かれする |
-| `creakAt()` / `drawIce()` | ひびを「出来事」単位で生み、描き、逆再生で消す。線は線幅ごとに `Path2D` にまとめて一度に描く |
-| `BreathTag` | 呼吸の頂点に浮かぶ数字 |
-| `creakSound()` ほか | Web Audio による氷の割れる音の合成 |
-| `onPointerDown()` / `unlockAudio()` | ポインタイベントでタップを受ける。iOS の音声制限に対応 |
+| `setup()` / `draw()` | p5.js global mode. Draws in 16:9 world coordinates (about 1778×1000) and scales to fit the screen |
+| `Bubble` | The central membrane. `edge()` computes the outline's radius, `jag()` the fine jaggedness right after an impact. `hit()` receives impacts |
+| `CrackTip` | The growing tip of a crack. Records segments per branch and branches from time to time |
+| `creakAt()` / `drawIce()` | Creates cracks as "events," draws them, and retracts them from tip to root. Lines are batched into `Path2D` objects by width and opacity |
+| `initPanel()` / `initPresets()` | The tuning panel and presets (`parameter.txt`) |
+| `updateTimeline()` | Smoothly switches presets to follow the BGM's playback position (`timeline.txt`) |
+| `initFinal()` | Startup for the finished version. Loads `parameter.txt` and `timeline.txt` |
+| `BreathTag` | The numbers that float up at the peak of each breath |
+| `creakSound()` etc. | Web Audio synthesis of cracking ice |
+| `onPointerDown()` / `unlockAudio()` | Handles taps with pointer events. Works around iOS audio restrictions |
 
-## 調整できる主な値（sketch.js）
+## Main adjustable values
 
-| 値 | 場所 | 現在 | 意味 |
-| --- | --- | --- | --- |
-| `HOLD` | 定数 | `420` | ひびが入ってから縮み始めるまでのフレーム数（60fps で7秒） |
-| 呼吸の周期と幅 | `Bubble.draw()` | `4000` ms・`0.08` | 膜が呼吸する周期と、半径の変化幅 |
-| 膜の基準半径 | `Bubble` | `440` | 世界座標での半径 |
-| ギザギザが戻る速さ | `Bubble.jag()` | `im.age / 4` | 分母が小さいほど早く滑らかに戻る |
-| 膜とひびの線 | `Bubble.draw()` / `drawIce()` | 太さ 0.7・不透明度 0.45 | 線の太さと明るさ |
-| ひびの頻度 | `scheduleCreak()` | — | 経過時間とタップによる動揺で間隔が詰まる |
+The values you can change in the tuning panel, and their defaults, are gathered in `DEFAULTS` in `sketch.js`: time until cracks fade, smoothness, length, amount of branching, root thickness, growth and retraction speed, variation in how cracks vanish, thinning and fading, automatic crack frequency, spread from the circle's edge, minimum interval between cracks, circle line width, fine wobble of the circle, jaggedness of the circle, BGM volume, and preset crossfade time.
 
-## 動作環境
+## Requirements
 
-- 最近の Chrome、Safari、Firefox、Edge
-- iPhone・iPad の Safari（タップはポインタイベントで受けている）
-- 音は、ブラウザの仕様上、ユーザーが一度操作するまで鳴らない
+- Recent Chrome, Safari, Firefox or Edge
+- Safari on iPhone/iPad (taps are handled with pointer events)
+- Due to browser rules, sound does not play until the user interacts once
 
-## 使用ライブラリ
+## Libraries
 
-- [p5.js](https://p5js.org/) 1.9.4（LGPL-2.1）
-- Web Audio API（ブラウザ標準）
+- [p5.js](https://p5js.org/) 1.9.4 (LGPL-2.1)
+- Web Audio API (built into browsers)
