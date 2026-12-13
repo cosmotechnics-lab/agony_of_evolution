@@ -1,16 +1,18 @@
 # Agony of Evolution
 
-Life, even as it breaks, still strives to hold itself together.
+Even though life is broken, it is still trying to maintain its fear.
 
-The ◯ is the overinflated bubble of today's financial economy. The globalized world, unified by finance, behaves as a single superorganism. It has grown by preying on what lies outside it and absorbing it. Now that there is nothing left outside to prey on, its body creaks and nears its limit. The cracks are conflicts erupting locally, the traces of speculative money, all pretense, eating into the real.
+◯ is a modern financial bubble that has fully expanded. The world unified by financial globalism behaves as a single superindividual. It started in the West and expanded over hundreds of years by preying on the outside world. Now that it has lost its external prey, its body is creaking and on the verge of collapse. The cracks are conflicts that erupt in localized parts of the world, and they are evidence of the erosion of reality by false speculative money.
 
-Life, even as it collapses, regenerates and sustains its membrane. Shin-Ichi Fukuoka's "dynamic equilibrium." Homeostasis. What appears there is the inner force that Bergson called the *élan vital*: the will to go on existing.
+Even as life collapses, it tries to regenerate and maintain its membranes. Shinichi Fukuoka's "Dynamic Equilibrium". Homeostasis. What emerges is the inner power that Bergson called ``élan vital'' (leap of life). The will to continue to exist.
 
-Homeostasis is the mechanism that sustains life. Yet when stability becomes excessive, the capacity for renewal fades and life turns rigid. That is death, and at the same time the preservation of information. To evolve, order must be broken. A crack is an entrance to death, and at the same time a new possibility. But with too much fluctuation, life dissolves into chaos.
+Homeostasis is the mechanism that maintains life. However, when there is too much stability, the possibility of transformation is lost, leading to rigidity. It means death. As Yukhui said in ``Recursion and Contingency,'' in order to evolve, we must tolerate noise that disrupts order. A crack is the gateway to death, but at the same time it is a new possibility. However, if it fluctuates too much, it will dissolve into chaos.
 
-The artificial-life researcher Christopher Langton proposed the idea of the "edge of chaos": life dwells in the narrow zone between rigidity and chaos.
+Artificial life researcher Christopher Langton proposed the concept of the ``edge of chaos.'' Life resides in the space between rigidity and chaos.
 
-The chaos of today's world, pressing forward while bracing for collapse, may be the agony of a superorganism trying to be reborn, the agony of evolution, and in itself the very surge of life.
+The modern world, which is collapsing but still moving forward, is a struggle for evolution that is trying to be reborn, and may itself be an elanbital.
+
+
 
 preview  
 https://sw-sw-sw.github.io/agony_of_evolution/
