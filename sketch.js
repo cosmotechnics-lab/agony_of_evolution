@@ -110,13 +110,10 @@ function onPointerDown(e) {
   const x = constrain((e.clientX - rect.left) / rect.width * WW, 0, WW);
   const y = constrain((e.clientY - rect.top) / rect.height * WH, 0, WH);
   agit = Math.min(3, agit + 0.35);
+  // ひびはクリックした点だけに入れる（ほかの場所に同時に入れたり、自動のひびを早めたりしない）
   creakAt(x, y, true, true, true);
-  // 最短間隔が 0 のときだけ、タップと同時にほかの場所にも小さなひびが入る
-  if (P.gap <= 0) {
-    const extra = 1 + floor(agit);
-    for (let i = 0; i < extra; i++) creakAt(...randomOrigin(), false, false);
-  }
-  nextCreak = Math.max(Math.min(nextCreak, frameCount + 10), frameCount + Math.round(P.gap * 60));
+  // 自動のひびは、クリックから「ヒビとヒビの最短間隔」以上あける
+  nextCreak = Math.max(nextCreak, frameCount + Math.round(P.gap * 60));
 }
 
 // iOS では、指を離した瞬間でないと音を有効にできない
