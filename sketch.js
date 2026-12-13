@@ -188,8 +188,8 @@ class Bubble {
     this.impacts = this.impacts.filter(im => im.age < 700);
     noFill();
     // ひびと同じ太さ・同じ色の線
-    stroke(228, 240, 255, 115);
-    strokeWeight(P.ring);
+    // 太さ 0 のときは描かない（canvas は線幅 0 を無視して前の太さのまま描いてしまうため）
+    if (P.ring > 0) { stroke(228, 240, 255, 115); strokeWeight(P.ring); } else noStroke();
     // 輪郭は200点の折れ線。その間を細かく分割し、衝撃のギザギザだけを細かい刻みで乗せる
     const N = 200, SUB = 4, base = [];
     for (let i = 0; i <= N; i++) base.push(i < N ? this.edge(TWO_PI * i / N, R, hb, i) : 0);
