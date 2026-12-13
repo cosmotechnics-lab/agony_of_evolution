@@ -1,15 +1,16 @@
 {
   "app": "Homeostasis",
   "version": 1,
-  "savedAt": "2026-12-13T14:45:00.000Z",
+  "savedAt": "2026-12-13T14:46:33.148Z",
   "slots": [
     {
-      "hold": 1.5,
+      "hold": 0,
       "smooth": 1,
       "len": 1.65,
       "grow": 1.75,
       "shrink": 0.2,
       "freq": 0.1,
+      "spread": 55,
       "gap": 0,
       "branch": 2.05,
       "root": 1.1,
@@ -19,15 +20,16 @@
       "jag": 5,
       "wobble": 0.25,
       "bgm": 0.24,
-      "spread": 55
+      "xfade": 3
     },
     {
-      "hold": 1.5,
+      "hold": 0,
       "smooth": 1,
       "len": 0.95,
       "grow": 1.75,
       "shrink": 0.2,
       "freq": 1.6,
+      "spread": 55,
       "gap": 0,
       "branch": 2.05,
       "root": 1.1,
@@ -37,7 +39,7 @@
       "jag": 5,
       "wobble": 0.25,
       "bgm": 0.24,
-      "spread": 55
+      "xfade": 3
     },
     {
       "hold": 1.5,
