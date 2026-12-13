@@ -13,10 +13,10 @@ The artificial-life researcher Christopher Langton proposed the idea of the "edg
 The chaos of today's world, pressing forward while bracing for collapse, may be the agony of a superorganism trying to be reborn, the agony of evolution, and in itself the very surge of life.
 
 preview  
-https://sw-sw-sw.github.io/Homeostasis/
+https://sw-sw-sw.github.io/agony_of_evolution/
 
 For parameter adjustment  
-https://sw-sw-sw.github.io/Homeostasis/_index.html
+https://sw-sw-sw.github.io/agony_of_evolution/_index.html
 
 日本語: [readme_jp.md](readme_jp.md)
 
@@ -31,7 +31,7 @@ On a Mac, double-click `start.command` to open the finished version (`index.html
 Because it loads `parameter.txt` and `timeline.txt`, open it through the bundled server (`serve.py`) rather than opening the file directly (`start.command` does this for you). On other systems, start the server like this and open it in your browser:
 
 ```sh
-cd Homeostasis
+cd agony_of_evolution
 python3 serve.py
 # → open http://localhost:8000/index.html (Ctrl+C to quit)
 ```
@@ -63,7 +63,7 @@ In the tuning version (`_index.html`), you can adjust parameters in real time wi
 To save presets (three slots) directly to `parameter.txt`, open it through the bundled server:
 
 ```sh
-cd Homeostasis
+cd agony_of_evolution
 python3 serve.py
 # → finished version: http://localhost:8000/index.html, tuning version: http://localhost:8000/_index.html (Ctrl+C to quit)
 ```
@@ -73,7 +73,7 @@ Opened this way, the slots are loaded from `parameter.txt` at startup, and every
 ## Files
 
 ```
-Homeostasis/
+agony_of_evolution/
 ├── index.html         Finished version (no UI). Runs from parameter.txt and timeline.txt
 ├── _index.html        Tuning version (tuning panel on the right). Loads p5.js and sketch.js
 ├── sketch.js          The artwork (drawing, cracks, sound, panel, presets, timeline)

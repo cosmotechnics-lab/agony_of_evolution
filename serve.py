@@ -5,7 +5,7 @@
 parameter.txt に直接保存できるようにする（ファイル選択のダイアログは出ない）。
 
 使い方:
-    cd Homeostasis
+    cd agony_of_evolution
     python3 serve.py
     # → 完成版は http://localhost:8000/index.html、調整版は http://localhost:8000/_index.html（Ctrl+C で終了）
 

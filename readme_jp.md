@@ -13,10 +13,10 @@
 崩壊を覚悟しながら、それでも先へ進もうとする現代世界の混沌は、超個体がふたたび生まれ変わろうとする、進化のための苦悩であり、それ自体が生命の躍動なのかもしれない。
 
 preview  
-https://sw-sw-sw.github.io/Homeostasis/
+https://sw-sw-sw.github.io/agony_of_evolution/
 
 For parameter adjustment  
-https://sw-sw-sw.github.io/Homeostasis/_index.html
+https://sw-sw-sw.github.io/agony_of_evolution/_index.html
 
 English: [README.md](README.md)
 
@@ -33,7 +33,7 @@ Mac では `start.command` をダブルクリックすると、完成版（`inde
 Mac 以外では、次のようにしてサーバーを起動し、ブラウザで開きます。
 
 ```sh
-cd Homeostasis
+cd agony_of_evolution
 python3 serve.py
 # → http://localhost:8000/index.html を開く（終了は Ctrl+C）
 ```
@@ -65,7 +65,7 @@ python3 serve.py
 プリセット（3つのスロット）を `parameter.txt` に直接保存するには、付属のサーバーで開きます。
 
 ```sh
-cd Homeostasis
+cd agony_of_evolution
 python3 serve.py
 # → 完成版は http://localhost:8000/index.html、調整版は http://localhost:8000/_index.html（終了は Ctrl+C）
 ```
@@ -75,7 +75,7 @@ python3 serve.py
 ## ファイル構成
 
 ```
-Homeostasis/
+agony_of_evolution/
 ├── index.html         完成版（UI なし）。parameter.txt と timeline.txt を読み込んで動く
 ├── _index.html        調整版（右側に調整パネル）。p5.js と sketch.js を読み込む
 ├── sketch.js          作品本体（描画・ひび・音・パネル・プリセット・タイムライン）
