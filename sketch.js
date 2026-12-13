@@ -1,6 +1,7 @@
 // Homeostasis — generative art (p5.js 1.9.4)
 // 世界座標は 16:9（約1778×1000）。パネルを除いた範囲に収まるよう拡大縮小する。
-// index.html から読み込まれる。p5.js のグローバルモードで動く。
+// index.html（完成版・UI なし）と _index.html（調整パネル付き）から読み込まれる。p5.js のグローバルモードで動く。
+// ページに #panel があれば調整版、なければ完成版として動く。
 // スライダーで値をリアルタイムに変えられるようにし、BGM・プリセット・タイムラインを加えた版。
 
 const WH = 1000, WW = WH * 16 / 9;   // 16:9。高さ 1000 を基準にし、膜の大きさは元の版と同じ
@@ -516,9 +517,10 @@ function setSound(on) {
     if (soundOn) { const pr = bgm.play(); if (pr) pr.catch(() => {}); }
     else bgm.pause();
   }
-  document.getElementById('snd').textContent = soundOn ? '音を消す' : '音を出す';
+  const snd = document.getElementById('snd');
+  if (snd) snd.textContent = soundOn ? '音を消す' : '音を出す';
 }
-document.getElementById('snd').addEventListener('click', e => { e.stopPropagation(); setSound(!soundOn); });
+{ const snd = document.getElementById('snd'); if (snd) snd.addEventListener('click', e => { e.stopPropagation(); setSound(!soundOn); }); }
 
 // ---------------- 調整パネル ----------------
 
@@ -723,9 +725,37 @@ function updateTimeline() {
   if (frameCount % 10 === 0) {
     syncPanel();
     const next = timeline[idx + 1];
-    document.getElementById('tlinfo').textContent =
+    const info = document.getElementById('tlinfo');
+    if (info) info.textContent =
       `♪ ${fmtTime(now)}　プリセット${slot + 1}${target ? '' : '（空）'}` + (next ? `　次は ${fmtTime(next.t)} からプリセット${next.slot + 1}` : '');
   }
 }
 
-initPanel();
+// ---------------- 完成版（UI なし） ----------------
+// 起動時に parameter.txt（プリセット）と timeline.txt を読み込み、タイムラインに従って動く。
+// 音はブラウザの決まりで、画面を一度クリック／タップしたときに BGM と一緒に始まる。F キーで全画面。
+
+async function initFinal() {
+  try {
+    const r = await fetch(PRESET_FILE, { cache: 'no-store' });
+    if (r.ok) {
+      const v = JSON.parse(await r.text());
+      if (v && Array.isArray(v.slots)) presets = v.slots.slice(0, 3).concat([null, null, null]).slice(0, 3);
+    }
+  } catch (e) { console.warn('parameter.txt を読めませんでした。serve.py（start.command）で開いてください', e); }
+  await loadTimeline();
+  // 最初の区間のプリセットを、切り替えの時間をかけずにそのまま使う
+  const first = timeline.length && presets[timeline[0].slot];
+  if (first) for (const k in DEFAULTS) if (typeof first[k] === 'number') P[k] = first[k];
+  const bgm = document.getElementById('bgm');
+  if (bgm) bgm.volume = P.bgm;
+  tlOn = true; tlCur = 0; tlFrom = tlTo = null;
+  if (typeof frameCount === 'number') scheduleCreak();   // p5 の準備がまだなら、setup() で決まる
+  window.addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+}
+
+if (document.getElementById('panel')) initPanel(); else initFinal();

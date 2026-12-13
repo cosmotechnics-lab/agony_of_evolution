@@ -3,103 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Homeostasis — 調整版</title>
+<title>Agony of Evolution — Homeostasis</title>
 <style>
-/* 描画画面の右側に調整パネルを置き、BGM を流す。H キーでパネルを隠せる。 */
+/* 完成版。調整パネルなし。parameter.txt と timeline.txt を起動時に読み込んで動く（調整は _index.html で）。
+   画面いっぱいに 16:9 のキャンバスを中央に置く。クリック／タップで音が始まる。F キーで全画面。 */
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#08090D;overflow:hidden}
-body{display:flex;justify-content:center;align-items:center;gap:20px;font:13px/1.5 "Noto Serif JP",serif;color:#c9d2e0}
+body{display:flex;justify-content:center;align-items:center}
 main{position:relative}
 canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.cap{position:fixed;left:16px;bottom:12px;right:16px;display:flex;justify-content:flex-end;align-items:center;gap:12px;pointer-events:none;opacity:.6}
-.cap span{display:flex;align-items:center;gap:12px}
-#snd{pointer-events:auto;min-height:44px;padding:0 14px;font:inherit;color:#dfe6f2;background:transparent;border:1px solid rgba(220,230,245,.45);border-radius:22px;cursor:pointer}
-#snd:focus-visible{outline:2px solid #dfe6f2;outline-offset:2px}
-#panel{flex:0 0 260px;width:260px;max-height:calc(100vh - 80px);overflow-y:auto;align-self:flex-start;margin-top:12px;padding:10px 14px 12px;background:rgba(8,9,13,.78);border:1px solid rgba(220,230,245,.25);border-radius:10px;z-index:2}
-#panel.hide{display:none}
-#panel summary{cursor:pointer;opacity:.8}
-#panel label{display:block;margin-top:4px}
-#panel .row{display:flex;justify-content:space-between}
-#panel output{font-family:monospace;opacity:.8;white-space:nowrap;margin-left:8px}
-#panel input[type=range]{width:100%;accent-color:#dfe6f2}
-#panel .hint{margin-top:10px;font-size:11px;opacity:.55}
-#timeline{margin-top:12px;padding-top:8px;border-top:1px solid rgba(220,230,245,.2)}
-#timeline .ptitle{opacity:.8;margin-bottom:4px}
-#timeline label.check{display:flex;align-items:center;gap:6px;cursor:pointer}
-#timeline .prow{display:flex;margin-top:6px}
-#timeline button{flex:1;padding:4px 8px;font:inherit;font-size:12px;color:#dfe6f2;background:transparent;border:1px solid rgba(220,230,245,.45);border-radius:14px;cursor:pointer}
-#presets{margin-top:12px;padding-top:8px;border-top:1px solid rgba(220,230,245,.2)}
-#presets .ptitle{opacity:.8;margin-bottom:4px}
-#presets .prow{display:flex;align-items:center;gap:6px;margin-top:6px}
-#presets .prow span{width:14px;font-family:monospace;opacity:.8}
-#presets button{flex:1;padding:4px 8px;font:inherit;font-size:12px;color:#dfe6f2;background:transparent;border:1px solid rgba(220,230,245,.45);border-radius:14px;cursor:pointer}
-#presets button:disabled{opacity:.3;cursor:default}
-#reset{margin-top:10px;padding:4px 12px;font:inherit;color:#dfe6f2;background:transparent;border:1px solid rgba(220,230,245,.45);border-radius:14px;cursor:pointer}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500&display=swap">
 </head>
 <body>
 <main id="stage"></main>
-
-<div id="panel">
-  <details open>
-    <summary>パラメーター</summary>
-    <label><span class="row">ヒビが消えるまでの時間<output></output></span>
-      <input type="range" data-k="hold" data-d="1" data-u=" 秒" min="0.5" max="30" step="0.5"></label>
-    <label><span class="row">ヒビのなめらかさ<output></output></span>
-      <input type="range" data-k="smooth" min="0" max="2" step="0.05"></label>
-    <label><span class="row">ヒビの長さ<output></output></span>
-      <input type="range" data-k="len" data-u=" 倍" min="0.1" max="4" step="0.05"></label>
-    <label><span class="row">ヒビの分岐の多さ<output></output></span>
-      <input type="range" data-k="branch" data-u=" 倍" min="0" max="3" step="0.05"></label>
-    <label><span class="row">ヒビの根元の太さ<output></output></span>
-      <input type="range" data-k="root" data-u=" 倍" min="1" max="3" step="0.05"></label>
-    <label><span class="row">ヒビが伸びるスピード<output></output></span>
-      <input type="range" data-k="grow" data-u=" 倍" min="0.1" max="5" step="0.05"></label>
-    <label><span class="row">ヒビが縮むスピード<output></output></span>
-      <input type="range" data-k="shrink" data-u=" 倍" min="0.1" max="10" step="0.1"></label>
-    <label><span class="row">消えるときのばらつき<output></output></span>
-      <input type="range" data-k="vary" min="0" max="1" step="0.01"></label>
-    <label><span class="row">消えながら細く・薄く<output></output></span>
-      <input type="range" data-k="fade" min="0" max="1" step="0.01"></label>
-    <label><span class="row">自動でヒビが入る頻度<output></output></span>
-      <input type="range" data-k="freq" data-u=" 倍" min="0.1" max="5" step="0.05"></label>
-    <label><span class="row">◯の縁からの散らばり<output></output></span>
-      <input type="range" data-k="spread" data-d="0" min="10" max="500" step="5"></label>
-    <label><span class="row">ヒビとヒビの最短間隔<output></output></span>
-      <input type="range" data-k="gap" data-d="1" data-u=" 秒" min="0" max="6" step="0.1"></label>
-    <label><span class="row">◯の線の太さ<output></output></span>
-      <input type="range" data-k="ring" min="0.1" max="6" step="0.1"></label>
-    <label><span class="row">◯の細かな揺らぎ<output></output></span>
-      <input type="range" data-k="wobble" data-u=" 倍" min="0" max="2" step="0.05"></label>
-    <label><span class="row">◯が歪むときのギザギザ度<output></output></span>
-      <input type="range" data-k="jag" data-u=" 倍" min="0" max="5" step="0.05"></label>
-    <label><span class="row">BGM の音量<output></output></span>
-      <input type="range" data-k="bgm" min="0" max="1" step="0.01"></label>
-    <button id="reset" type="button">初期値に戻す</button>
-    <div id="timeline">
-      <div class="ptitle">タイムライン（BGM に合わせて切り替え）</div>
-      <label class="check"><input type="checkbox" id="tlon"> BGM に合わせてプリセットを切り替える</label>
-      <label><span class="row">切り替えにかける時間<output></output></span>
-        <input type="range" data-k="xfade" data-d="1" data-u=" 秒" min="0" max="15" step="0.5"></label>
-      <div class="prow"><button type="button" id="tlreload">タイムラインを再読込</button></div>
-      <div id="tlinfo" class="hint"></div>
-    </div>
-    <div id="presets">
-      <div class="ptitle">プリセット</div>
-      <div class="prow"><span>1</span><button type="button" data-save="0">保存</button><button type="button" data-load="0">読込</button></div>
-      <div class="prow"><span>2</span><button type="button" data-save="1">保存</button><button type="button" data-load="1">読込</button></div>
-      <div class="prow"><span>3</span><button type="button" data-save="2">保存</button><button type="button" data-load="2">読込</button></div>
-      <div class="prow"><button type="button" id="pexport">テキストに保存</button><button type="button" id="pimport">テキストを読込</button></div>
-      <input type="file" id="pfile" accept=".txt,.json,text/plain" hidden>
-      <div id="pstatus" class="hint"></div>
-    </div>
-    <div class="hint">H キーでパネルを隠す／出す</div>
-  </details>
-</div>
-
-<div class="cap"><span>タップでひびが走る<button id="snd" type="button">音を出す</button></span></div>
 <audio id="bgm" src="4_Wataru_Iwata%20(Meta-polyphonic%20remix)_M.wav" loop preload="auto"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 <script src="sketch.js"></script>

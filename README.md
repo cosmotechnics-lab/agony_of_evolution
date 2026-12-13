@@ -18,7 +18,9 @@
 
 ## 動かし方
 
-`index.html` をブラウザで開くだけで動きます。ビルドやサーバーは不要です。p5.js は CDN（cdnjs）から読み込むので、インターネット接続が必要です。
+Mac では `start.command` をダブルクリックすると、完成版（`index.html`）がブラウザで開きます。完成版は調整パネルのない展示用の版で、起動時に `parameter.txt`（プリセット）と `timeline.txt`（BGM の再生位置とプリセットの対応）を読み込んで動きます。画面を一度クリック／タップすると BGM と音が始まります。F キーで全画面になります。p5.js は CDN（cdnjs）から読み込むので、インターネット接続が必要です。
+
+`parameter.txt` と `timeline.txt` を読み込むため、ファイルを直接開くのではなく、付属のサーバー（`serve.py`）経由で開いてください（`start.command` はこれを自動で行います）。
 
 ローカルサーバーで確認したい場合は、たとえば次のようにします。
 
@@ -47,26 +49,28 @@ python3 -m http.server 8000
 
 ## パラメーターの調整・プリセット・タイムライン
 
-`index.html` の右側のパネルで、パラメーターをリアルタイムに調整できます。BGM も流れます（本体は `sketch.js`）。パネルは H キーで隠せます。`timeline.txt` に「開始時刻 プリセット番号」を書くと、BGM の再生位置に合わせてプリセットが切り替わります。
+調整版（`_index.html`）では、右側のパネルでパラメーターをリアルタイムに調整できます。`tune.command` をダブルクリックすると開きます。BGM も流れます（本体は `sketch.js`）。パネルは H キーで隠せます。`timeline.txt` に「開始時刻 プリセット番号」を書くと、BGM の再生位置に合わせてプリセットが切り替わります。
 
 プリセット（3つのスロット）を `parameter.txt` に直接保存するには、付属のサーバーで開きます。
 
 ```sh
 cd Homeostasis
 python3 serve.py
-# → http://localhost:8000/index.html を開く（終了は Ctrl+C）
+# → 完成版は http://localhost:8000/index.html、調整版は http://localhost:8000/_index.html（終了は Ctrl+C）
 ```
 
-Mac では `start.command` をダブルクリックしても同じです。この方法で開くと、起動時に `parameter.txt` からスロットを読み込み、スロットに「保存」するたびに `parameter.txt` を上書きします。ファイル選択のダイアログは出ません。`index.html` を直接開いた場合は、スロットはブラウザ内に保存され、テキストへの保存ではファイルの場所を選ぶ（Chrome・Edge）か、ダウンロードになります。
+この方法で開くと、起動時に `parameter.txt` からスロットを読み込み、スロットに「保存」するたびに `parameter.txt` を上書きします。ファイル選択のダイアログは出ません。`_index.html` を直接開いた場合は、スロットはブラウザ内に保存され、テキストへの保存ではファイルの場所を選ぶ（Chrome・Edge）か、ダウンロードになります。
 
 ## ファイル構成
 
 ```
 Homeostasis/
-├── index.html         ページの骨組み・スタイル・調整パネル。p5.js と sketch.js を読み込む
+├── index.html         完成版（UI なし）。parameter.txt と timeline.txt を読み込んで動く
+├── _index.html        調整版（右側に調整パネル）。p5.js と sketch.js を読み込む
 ├── sketch.js          作品本体（描画・ひび・音・パネル・プリセット・タイムライン）
 ├── serve.py           parameter.txt に保存するためのローカルサーバー
-├── start.command      serve.py を起動してブラウザで開く（Mac でダブルクリック）
+├── start.command      serve.py を起動して完成版を開く（Mac でダブルクリック）
+├── tune.command       serve.py を起動して調整版を開く（Mac でダブルクリック）
 ├── parameter.txt      プリセット（3つのスロット）
 ├── timeline.txt       BGM の再生位置とプリセットの対応
 ├── 4_Wataru_Iwata (Meta-polyphonic remix)_M.wav   BGM
