@@ -52,7 +52,6 @@ When you stop tapping, the membrane settles down over about 10 seconds.
 
 - **Membrane (the circle)**: A large circle in the middle of the screen. Its radius breathes ±8% on a 4-second cycle, and its edge pulses slowly with noise and several waves. Where a crack starts, or where a crack touches the edge, it dents in (or bulges out) strongly. Fine jagged edges appear for a moment and smooth out in about 0.2 seconds; the dent itself recovers over a few seconds.
 - **Cracks**: They start one at a time near the edge of the circle, wind along noise, sometimes bend sharply, and branch as they grow. Their roots are thicker. After a while they retract from the branch tips toward the root, each branch at its own speed, growing thinner and fainter as they vanish.
-- **Breath tags**: At the peak of each breath, about every 10 seconds, small numbers float up near the bottom of the screen and fade. The numbers rise slowly over time.
 - **BGM**: Wataru Iwata, "Meta-polyphonic remix." `timeline.txt` switches presets to match the quiet and intense parts of the piece.
 - **Crack sounds**: Heard only when a crack appears. The sharp snap of the break and the crackle of tiny fractures that follow are synthesized fresh each time with Web Audio. Cracks retract in silence.
 
@@ -99,7 +98,6 @@ agony_of_evolution/
 | `initPanel()` / `initPresets()` | The tuning panel and presets (`parameter.txt`) |
 | `updateTimeline()` | Smoothly switches presets to follow the BGM's playback position (`timeline.txt`) |
 | `initFinal()` | Startup for the finished version. Loads `parameter.txt` and `timeline.txt` |
-| `BreathTag` | The numbers that float up at the peak of each breath |
 | `creakSound()` etc. | Web Audio synthesis of cracking ice |
 | `onPointerDown()` / `unlockAudio()` | Handles taps with pointer events. Works around iOS audio restrictions |
 

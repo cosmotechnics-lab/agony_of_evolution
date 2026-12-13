@@ -1,6 +1,6 @@
 # Homeostasis クラス図
 
-`sketch.js` の構成をクラス図にしたものです。JavaScript のクラスは `Bubble`、`CrackTip`、`BreathTag` の3つです。ひびのまとまり（`CrackEvent`）と円への衝撃（`Impact`）はクラスではなくオブジェクトリテラルですが、役割が分かるようにクラスとして描いています。グローバルな関数は、役割ごとに `<<module>>` としてまとめました。
+`sketch.js` の構成をクラス図にしたものです。JavaScript のクラスは `Bubble`、`CrackTip` の2つです。ひびのまとまり（`CrackEvent`）と円への衝撃（`Impact`）はクラスではなくオブジェクトリテラルですが、役割が分かるようにクラスとして描いています。グローバルな関数は、役割ごとに `<<module>>` としてまとめました。
 
 ```mermaid
 classDiagram
@@ -19,7 +19,6 @@ classDiagram
         +windowResized()
         +onPointerDown(e)
         +unlockAudio()
-        +updateBreath(breath)
         +hash(i, k) number
     }
 
@@ -84,16 +83,6 @@ classDiagram
         +grow(born) boolean
     }
 
-    class BreathTag {
-        +x : number
-        +y : number
-        +v : number
-        +age : number
-        +a : number
-        +update() boolean
-        +draw()
-    }
-
     class Audio {
         <<module>>
         +actx : AudioContext
@@ -109,7 +98,6 @@ classDiagram
 
     Sketch --> Bubble : 1つ生成して毎フレーム描く
     Sketch --> IceLayer : ひびを起こし、描く
-    Sketch --> BreathTag : 呼吸の頂点で生成
     Sketch --> Audio : タップで音を有効化
     Bubble "1" *-- "0..80" Impact : 衝撃を保持
     IceLayer "1" *-- "*" CrackEvent : 出来事ごとに記録

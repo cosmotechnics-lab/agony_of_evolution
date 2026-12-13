@@ -8,8 +8,8 @@ const WH = 1000, WW = WH * 16 / 9;   // 16:9。高さ 1000 を基準にし、膜
 const BG = [8, 9, 13];
 
 let bubble, S = 1;
-let tips = [], breathTags = [];
-let nextCreak = 0, breathFired = false, lastTap = 0;
+let tips = [];
+let nextCreak = 0, lastTap = 0;
 let agit = 0;          // 動揺。タップで溜まり、ゆっくり引いていく
 
 // スライダーで調整する値（index.html のパネルから書き換える）
@@ -54,7 +54,6 @@ window.setup = function () {
   cnv.elt.addEventListener('pointerup', unlockAudio);
   cnv.elt.addEventListener('touchend', unlockAudio);
   frameRate(60);
-  textFont('monospace');
 
   bubble = new Bubble(WW * 0.5, WH * 0.5);
   for (let i = 0; i < (P.gap > 0 ? 1 : 3); i++) creakAt(...randomOrigin(), false);
@@ -77,7 +76,6 @@ window.draw = function () {
 
   agit *= 0.9985;
   const breath = sin(frameCount * 0.0105);
-  updateBreath(breath);
   if (frameCount >= nextCreak) {
     const big = random(1) < 0.18 + agit * 0.1;
     creakAt(...randomOrigin(), true, big);
@@ -93,9 +91,6 @@ window.draw = function () {
 
   drawIce();
   bubble.draw(breath);          // 膜はひびの上に浮かぶ
-  for (let i = breathTags.length - 1; i >= 0; i--) {
-    if (!breathTags[i].update()) breathTags.splice(i, 1); else breathTags[i].draw();
-  }
   pop();
 };
 
@@ -376,33 +371,6 @@ class CrackTip {
       if (this.len >= this.maxLen || nx < -10 || nx > WW + 10 || ny < -10 || ny > WH + 10) return false;
     }
     return true;
-  }
-}
-
-// 次の呼吸さえも値踏みされる
-function updateBreath(breath) {
-  if (breath > 0.999 && !breathFired) {
-    breathFired = true;
-    const v = 0.01 * Math.pow(1.0006, frameCount / 10);
-    const k = floor(random(1, 4));
-    for (let i = 0; i < k; i++)
-      breathTags.push(new BreathTag(random(WW * 0.2, WW * 0.8), random(WH * 0.9, WH * 0.94), v * random(0.97, 1.05)));
-  }
-  if (breath < 0.9) breathFired = false;
-}
-
-class BreathTag {
-  constructor(x, y, v) { this.x = x; this.y = y; this.v = v; this.age = 0; this.a = 0; }
-  update() {
-    this.age++; this.y -= 0.15;
-    this.a = this.age < 30 ? this.age * 6 : Math.max(0, 180 - (this.age - 30) * 1.3);
-    return this.age < 200;
-  }
-  draw() {
-    textAlign(CENTER, CENTER); textSize(11); noStroke();
-    fill(210, 225, 255, this.a); text(this.v.toFixed(4), this.x, this.y);
-    noFill(); stroke(210, 225, 255, this.a * 0.4); strokeWeight(1);
-    ellipse(this.x, this.y + 12, 5, 5);
   }
 }
 
