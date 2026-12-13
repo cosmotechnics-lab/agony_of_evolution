@@ -554,7 +554,7 @@ function initPanel() {
   });
 }
 
-// ---------------- プリセット（3つのスロット） ----------------
+// ---------------- プリセット（8つのスロット） ----------------
 // serve.py で開いたとき（http://localhost:8000/index.html）は、フォルダーの parameter.txt に直接読み書きする。
 //   起動時に parameter.txt からスロットを読み込み、スロットに保存するたびに parameter.txt を上書きする。ダイアログは出ない。
 // それ以外（index.html を直接開いたときなど）は、これまでどおりブラウザ（localStorage）に残し、
@@ -562,7 +562,8 @@ function initPanel() {
 
 const PRESET_KEY = 'homeostasis-presets';
 const PRESET_FILE = 'parameter.txt';
-let presets = [null, null, null];
+const NSLOT = 8;   // スロットの数
+let presets = Array(NSLOT).fill(null);
 let fileHandle = null;
 let serverMode = false;   // serve.py 経由で parameter.txt に書き込めるとき true
 
@@ -596,7 +597,7 @@ function downloadPresetFile() {
 function initPresets(apply) {
   const status = document.getElementById('pstatus');
   const say = t => { status.textContent = t; };
-  try { const v = JSON.parse(localStorage.getItem(PRESET_KEY)); if (v && Array.isArray(v.slots)) presets = v.slots.slice(0, 3).concat([null, null, null]).slice(0, 3); } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem(PRESET_KEY)); if (v && Array.isArray(v.slots)) presets = v.slots.slice(0, NSLOT).concat(Array(NSLOT).fill(null)).slice(0, NSLOT); } catch (e) {}
   const keep = () => { try { localStorage.setItem(PRESET_KEY, presetText()); } catch (e) {} };
   const mark = () => document.querySelectorAll('#presets [data-load]').forEach(b => { b.disabled = !presets[+b.dataset.load]; });
   mark();
@@ -604,12 +605,18 @@ function initPresets(apply) {
   // serve.py で開いているなら、parameter.txt からスロットを読み込む
   if (location.protocol.startsWith('http')) {
     fetch(PRESET_FILE, { cache: 'no-store' }).then(async r => {
-      if (!r.ok || r.headers.get('X-Homeostasis-Save') !== '1') return;
+      if (!r.ok) return;
+      let v = null;
+      try { v = JSON.parse(await r.text()); } catch (e) {}
+      const slots = v && Array.isArray(v.slots) ? v.slots.slice(0, NSLOT) : [];
+      if (r.headers.get('X-Homeostasis-Save') !== '1') {
+        // GitHub Pages などで開いたとき：ブラウザに保存のない空きスロットだけ parameter.txt で埋める
+        slots.forEach((s, i) => { if (s && !presets[i]) presets[i] = s; });
+        mark();
+        return;
+      }
       serverMode = true;
-      try {
-        const v = JSON.parse(await r.text());
-        if (v && Array.isArray(v.slots)) { presets = v.slots.slice(0, 3).concat([null, null, null]).slice(0, 3); keep(); mark(); }
-      } catch (e) {}
+      if (slots.length) { presets = slots.concat(Array(NSLOT).fill(null)).slice(0, NSLOT); keep(); mark(); }
       say('parameter.txt に自動で保存します');
     }).catch(() => {});
   }
@@ -647,7 +654,7 @@ function initPresets(apply) {
     try {
       const v = JSON.parse(await f.text());
       if (!v || !Array.isArray(v.slots)) throw new Error('slots がない');
-      presets = v.slots.slice(0, 3).concat([null, null, null]).slice(0, 3);
+      presets = v.slots.slice(0, NSLOT).concat(Array(NSLOT).fill(null)).slice(0, NSLOT);
       keep(); mark(); say(`${f.name} からスロットを読み込みました`);
     } catch (e) { say('読み込めませんでした（形式が違います）'); }
   });
@@ -670,7 +677,7 @@ function parseTimeline(text) {
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/#.*/, '').trim();
     if (!line) continue;
-    const m = line.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)\s+([1-3])$/);
+    const m = line.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)\s+([1-8])$/);
     if (!m) continue;
     out.push({ t: (m[1] ? +m[1] * 60 : 0) + +m[2], slot: +m[3] - 1 });
   }
@@ -740,7 +747,7 @@ async function initFinal() {
     const r = await fetch(PRESET_FILE, { cache: 'no-store' });
     if (r.ok) {
       const v = JSON.parse(await r.text());
-      if (v && Array.isArray(v.slots)) presets = v.slots.slice(0, 3).concat([null, null, null]).slice(0, 3);
+      if (v && Array.isArray(v.slots)) presets = v.slots.slice(0, NSLOT).concat(Array(NSLOT).fill(null)).slice(0, NSLOT);
     }
   } catch (e) { console.warn('parameter.txt を読めませんでした。serve.py（start.command）で開いてください', e); }
   await loadTimeline();

@@ -62,7 +62,7 @@ python3 serve.py
 
 調整版（`_index.html`）では、右側のパネルでパラメーターをリアルタイムに調整できます。`tune.command` をダブルクリックすると開きます。BGM も流れます（本体は `sketch.js`）。パネルは H キーで隠せます。`timeline.txt` に「開始時刻 プリセット番号」を書くと、BGM の再生位置に合わせてプリセットが切り替わります。
 
-プリセット（3つのスロット）を `parameter.txt` に直接保存するには、付属のサーバーで開きます。
+プリセット（8つのスロット）を `parameter.txt` に直接保存するには、付属のサーバーで開きます。
 
 ```sh
 cd agony_of_evolution
@@ -82,7 +82,7 @@ agony_of_evolution/
 ├── serve.py           parameter.txt に保存するためのローカルサーバー
 ├── start.command      serve.py を起動して完成版を開く（Mac でダブルクリック）
 ├── tune.command       serve.py を起動して調整版を開く（Mac でダブルクリック）
-├── parameter.txt      プリセット（3つのスロット）
+├── parameter.txt      プリセット（8つのスロット）
 ├── timeline.txt       BGM の再生位置とプリセットの対応
 ├── 4_Wataru_Iwata (Meta-polyphonic remix)_M.wav   BGM
 ├── class-diagram.md   クラス図と1フレームの処理の流れ（Mermaid。初期の版のもの）

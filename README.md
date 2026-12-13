@@ -60,7 +60,7 @@ When you stop tapping, the membrane settles down over about 10 seconds.
 
 In the tuning version (`_index.html`), you can adjust parameters in real time with the panel on the right. Double-click `tune.command` to open it. The BGM plays here too (the main code is `sketch.js`). Press H to hide the panel. Write lines of "start time, preset number" in `timeline.txt` and the presets will switch to follow the BGM's playback position.
 
-To save presets (three slots) directly to `parameter.txt`, open it through the bundled server:
+To save presets (eight slots) directly to `parameter.txt`, open it through the bundled server:
 
 ```sh
 cd agony_of_evolution
@@ -80,7 +80,7 @@ agony_of_evolution/
 ├── serve.py           Local server for saving to parameter.txt
 ├── start.command      Starts serve.py and opens the finished version (double-click on Mac)
 ├── tune.command       Starts serve.py and opens the tuning version (double-click on Mac)
-├── parameter.txt      Presets (three slots)
+├── parameter.txt      Presets (eight slots)
 ├── timeline.txt       Mapping from BGM playback position to presets
 ├── 4_Wataru_Iwata (Meta-polyphonic remix)_M.wav   BGM
 ├── class-diagram.md   Class diagram and per-frame flow (Mermaid; from an early version)
