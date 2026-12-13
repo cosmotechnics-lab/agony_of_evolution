@@ -13,10 +13,10 @@
 崩壊しながら、それでも先へと向かう現代世界は、ふたたび生まれ変わろうとする、進化のための苦悩であり、それ自体がエランビタールなのかもしれない。
 
 preview  
-https://sw-sw-sw.github.io/agony_of_evolution/
+https://cosmotechnics-lab.github.io/agony_of_evolution/
 
 For parameter adjustment  
-https://sw-sw-sw.github.io/agony_of_evolution/_index.html
+https://cosmotechnics-lab.github.io/agony_of_evolution/_index.html
 
 English: [README.md](README.md)
 

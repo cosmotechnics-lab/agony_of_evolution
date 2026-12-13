@@ -13,10 +13,10 @@ The artificial-life researcher Christopher Langton proposed the idea of the "edg
 Today's world, collapsing yet still pressing forward, is the agony of evolution, of something trying to be reborn, and may itself be an *élan vital*.
 
 preview  
-https://sw-sw-sw.github.io/agony_of_evolution/
+https://cosmotechnics-lab.github.io/agony_of_evolution/
 
 For parameter adjustment  
-https://sw-sw-sw.github.io/agony_of_evolution/_index.html
+https://cosmotechnics-lab.github.io/agony_of_evolution/_index.html
 
 日本語: [readme_jp.md](readme_jp.md)
 
