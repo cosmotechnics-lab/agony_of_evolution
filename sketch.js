@@ -215,7 +215,8 @@ class Bubble {
 // 走り終えてしばらく経つと、枝の先端から根元へ向かって縮んで消える（無音）。
 // 枝（branch）ごとに線分を持ち、子の枝が消えきるまで親の枝は分岐点より先へは縮まない。
 // そのため細い枝先から先に消え、太い根元が最後に残る。枝ごとに速さがばらつき、全体は細く薄くなっていく。
-// ひびが入ってから縮み始めるまでの時間は P.hold（秒）で決まる
+// ひびが入ってから縮み始めるまでの時間は P.hold（秒）で決まる。
+// 伸び終えてからも最低 20 フレーム（約 0.33 秒）は残すが、P.hold がそれより短ければ P.hold に合わせる（0 なら伸び終えた瞬間から縮む）
 const NB = 40;               // 線幅のまとめ数（0.3〜4.2 を 0.1 刻み。根元を太くしても収まるよう広げた）
 let events = [];
 
@@ -284,7 +285,7 @@ function drawIce() {
   const vary = P.vary;
   for (let i = events.length - 1; i >= 0; i--) {
     const ev = events[i];
-    if (ev.E === null && ev.tips <= 0) { ev.E = f; ev.R0 = Math.max(f + 20, ev.S + Math.round(P.hold * 60)); }
+    if (ev.E === null && ev.tips <= 0) { ev.E = f; ev.R0 = Math.max(f + Math.min(20, Math.round(P.hold * 60)), ev.S + Math.round(P.hold * 60)); }
     let shrinking = ev.R0 !== null && f > ev.R0;
     if (shrinking) {
       if (!ev.total) { ev.total = 0; for (const br of ev.branches) ev.total += br.segs.length; ev.total = Math.max(1, ev.total); }
