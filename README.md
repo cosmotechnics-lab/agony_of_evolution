@@ -1,4 +1,4 @@
-# Agony of Evolution
+# Becoming — at the edge of chaos
 
 Life, even as it breaks, still strives to hold itself together.
 
@@ -11,6 +11,8 @@ Homeostasis is the mechanism that sustains life. Yet when stability becomes exce
 The artificial-life researcher Christopher Langton proposed the idea of the "edge of chaos": life dwells between rigidity and chaos.
 
 Today's world, collapsing yet still pressing forward, is the agony of evolution, of something trying to be reborn, and may itself be an *élan vital*.
+
+Becoming. In the philosophy of Bergson and Deleuze, it names not a completed being (Being) but a state of ceaseless change, always on the way to becoming something.
 
 preview  
 https://cosmotechnics-lab.github.io/agony_of_evolution/
