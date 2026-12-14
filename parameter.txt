@@ -1,5 +1,5 @@
 {
-  "app": "Homeostasis",
+  "app": "Agony of Evolution",
   "version": 1,
   "savedAt": "2026-12-13T14:46:33.148Z",
   "slots": [

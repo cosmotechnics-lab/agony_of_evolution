@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homeostasis 調整版のためのローカルサーバー。
+"""Agony of Evolution 調整版のためのローカルサーバー。
 
 このフォルダーを http://localhost:8000/ で配信し、_index.html（調整版）のプリセットを
 parameter.txt に直接保存できるようにする（ファイル選択のダイアログは出ない）。
@@ -29,7 +29,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         if self.path.split("?")[0] == "/parameter.txt":
             self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Homeostasis-Save", "1")
+            self.send_header("X-Agony-Save", "1")
         super().end_headers()
 
     def send_head(self):
@@ -106,7 +106,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     if not os.path.exists(PARAM):
         with open(PARAM, "w", encoding="utf-8") as f:
-            f.write(json.dumps({"app": "Homeostasis", "version": 1, "slots": [None, None, None]}, indent=2) + "\n")
+            f.write(json.dumps({"app": "Agony of Evolution", "version": 1, "slots": [None] * 8}, indent=2) + "\n")
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"完成版: http://localhost:{PORT}/index.html　調整版: http://localhost:{PORT}/_index.html（終了は Ctrl+C）")
     try:

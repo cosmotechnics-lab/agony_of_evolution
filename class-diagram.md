@@ -1,4 +1,4 @@
-# Homeostasis クラス図
+# Agony of Evolution クラス図
 
 `sketch.js` の構成をクラス図にしたものです。JavaScript のクラスは `Bubble`、`CrackTip` の2つです。ひびのまとまり（`CrackEvent`）と円への衝撃（`Impact`）はクラスではなくオブジェクトリテラルですが、役割が分かるようにクラスとして描いています。グローバルな関数は、役割ごとに `<<module>>` としてまとめました。
 

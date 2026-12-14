@@ -1,4 +1,4 @@
-// Homeostasis — generative art (p5.js 1.9.4)
+// Agony of Evolution — generative art (p5.js 1.9.4)
 // 世界座標は 16:9（約1778×1000）。パネルを除いた範囲に収まるよう拡大縮小する。
 // index.html（完成版・UI なし）と _index.html（調整パネル付き）から読み込まれる。p5.js のグローバルモードで動く。
 // ページに #panel があれば調整版、なければ完成版として動く。
@@ -526,7 +526,7 @@ function initPanel() {
 // それ以外（index.html を直接開いたときなど）は、これまでどおりブラウザ（localStorage）に残し、
 //   「テキストに保存」で保存先を選ぶか（Chrome・Edge）、ダウンロードする。
 
-const PRESET_KEY = 'homeostasis-presets';
+const PRESET_KEY = 'agony-of-evolution-presets';
 const PRESET_FILE = 'parameter.txt';
 const NSLOT = 8;   // スロットの数
 let presets = Array(NSLOT).fill(null);
@@ -534,7 +534,7 @@ let fileHandle = null;
 let serverMode = false;   // serve.py 経由で parameter.txt に書き込めるとき true
 
 function presetText() {
-  return JSON.stringify({ app: 'Homeostasis', version: 1, savedAt: new Date().toISOString(), slots: presets }, null, 2) + '\n';
+  return JSON.stringify({ app: 'Agony of Evolution', version: 1, savedAt: new Date().toISOString(), slots: presets }, null, 2) + '\n';
 }
 
 async function writePresetFile() {
@@ -577,7 +577,7 @@ function initPresets(apply) {
       const slots = v && Array.isArray(v.slots) ? v.slots.slice(0, NSLOT) : [];
       // 起動時は parameter.txt の値を使う（ブラウザに残っていたスロットより優先）
       if (slots.length) { presets = slots.concat(Array(NSLOT).fill(null)).slice(0, NSLOT); keep(); mark(); }
-      if (r.headers.get('X-Homeostasis-Save') !== '1') {
+      if (r.headers.get('X-Agony-Save') !== '1') {
         // GitHub Pages などで開いたとき：保存はブラウザ内だけ。次に開くとまた parameter.txt に戻る
         if (slots.length) say('parameter.txt を読み込みました');
         return;
