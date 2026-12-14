@@ -36,6 +36,10 @@ canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none
 #presets button{flex:1;padding:4px 8px;font:inherit;font-size:12px;color:#dfe6f2;background:transparent;border:1px solid rgba(220,230,245,.45);border-radius:14px;cursor:pointer}
 #presets button:disabled{opacity:.3;cursor:default}
 #reset{margin-top:10px;padding:4px 12px;font:inherit;color:#dfe6f2;background:transparent;border:1px solid rgba(220,230,245,.45);border-radius:14px;cursor:pointer}
+/* 左下のクレジット（小さくグレー）。タイトルは GitHub のリポジトリーへのリンク */
+#credit{position:fixed;left:16px;bottom:12px;z-index:5;font:11px/1.5 system-ui,-apple-system,"Helvetica Neue",sans-serif;color:#7c8290;letter-spacing:.02em}
+#credit a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(124,130,144,.45)}
+#credit a:hover{color:#aab0bd}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500&display=swap">
 </head>
@@ -105,6 +109,14 @@ canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none
 </div>
 
 <div class="cap"><span>タップでひびが走る<button id="snd" type="button">音を出す</button></span></div>
+<div id="credit"><a id="repo" href="https://github.com/cosmotechnics-lab/agony_of_evolution" target="_blank" rel="noopener">Becoming — at the edge of chaos</a>, 2026</div>
+<script>
+// GitHub Pages（＜アカウント＞.github.io/＜リポジトリー＞/）で開いているときは、そのリポジトリーへリンクする
+(function () {
+  var m = location.hostname.match(/^([^.]+)\.github\.io$/), p = location.pathname.split('/')[1];
+  if (m && p) document.getElementById('repo').href = 'https://github.com/' + m[1] + '/' + p;
+})();
+</script>
 <audio id="bgm" src="4_Wataru_Iwata%20(Meta-polyphonic%20remix)_M.wav" loop preload="auto"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 <script src="sketch.js"></script>
